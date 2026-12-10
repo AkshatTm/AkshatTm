@@ -2,9 +2,9 @@
 
 <img src="assets/hero.svg" width="100%" alt="Akshat Tomar — Open to SDE internships. B.Tech CSE at LPU, focus on deep learning, aiming for SDE roles at product companies." />
 
-<a href="https://www.linkedin.com/in/akshattm/"><img src="assets/btn-linkedin.svg" height="46" alt="LinkedIn" /></a>&nbsp;
-<a href="mailto:akshattmofficial@gmail.com"><img src="assets/btn-email.svg" height="46" alt="Email" /></a>&nbsp;
-<a href="https://leetcode.com/u/AkshatTm"><img src="assets/btn-leetcode.svg" height="46" alt="LeetCode" /></a>
+<a href="https://www.linkedin.com/in/akshattm/"><img src="assets/btn-linkedin.svg" width="30%" alt="LinkedIn" /></a>&nbsp;
+<a href="mailto:akshattmofficial@gmail.com"><img src="assets/btn-email.svg" width="30%" alt="Email" /></a>&nbsp;
+<a href="https://leetcode.com/u/AkshatTm"><img src="assets/btn-leetcode.svg" width="30%" alt="LeetCode" /></a>
 
 <br/><br/>
 
