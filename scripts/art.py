@@ -292,6 +292,9 @@ CONTACT = [
 
 def contact(theme):
     c = THEMES[theme]
+    text = "I’m looking for SDE roles, starting with an internship."
+    save("contact", theme, svg(W, 84, text, rule(0, .5, W, c) + T(text, 0, 49, 19, 500, c["text"], track=-.2)))
+    save("contact-small", theme, svg(S, 104, text, rule(0, .5, S, c) + rows(text, 0, 44, 19, 500, c["text"], S, 27)))
     for key, label, note, mark in CONTACT:
         b = rule(0, .5, 282, c) + icon(mark, 0, 23, 23, c["accent"])
         b += T(label, 37, 35, 18, 600, c["text"], track=-.15) + T(note, 37, 58, 15, 400, c["sub"])
