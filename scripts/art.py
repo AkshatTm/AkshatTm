@@ -10,7 +10,6 @@ LIVE = HERE.parent / "live"
 FONT = json.loads((HERE / "glyphs.json").read_text())
 ICONS = json.loads((HERE / "icons.json").read_text())
 FACE = json.loads((HERE / "portrait.json").read_text())
-WORD = json.loads((HERE / "word.json").read_text())
 STATS = json.loads((HERE / "stats.json").read_text())
 
 THEMES = {
@@ -127,8 +126,8 @@ def figures():
 
 
 LEAD = "I build the tools I wish I had"
-ROLE = "Software developer. Python, C++ and ML"
-STUDY = "B.Tech CSE ’28, LPU. Looking for an SDE internship"
+ROLE = "Software developer"
+STUDY = "B.Tech CSE ’28, LPU"
 PLACE = "Phagwara, Punjab, India"
 
 
@@ -155,7 +154,7 @@ def hero(theme):
     b += rule(0, base, W, c)
     for i, (value, label) in enumerate(figures()):
         x = [0, 270, 466, 662][i]
-        b += T(value, x, 418, 28, 600, c["text"], track=-.6) + T(label, x, 443, 15.5, 400, c["sub"])
+        b += T(value, x, 420, 30, 600, c["text"], track=-.6) + T(label, x, 447, 17.5, 400, c["sub"])
     save("hero", theme, svg(W, 482, alt, b, RISE), LIVE)
 
     pw = 300
@@ -166,8 +165,8 @@ def hero(theme):
     b += icon("map-pin", -2, 214, 18, c["accent"]) + T(PLACE, 21, 228, 16.5, 400, c["sub"]) + "</g>"
     b += f'<g class="a a2">{person(S - pw - 8, top, pw, theme)}</g>' + rule(0, base, S, c)
     for i, (value, label) in enumerate(figures()):
-        x, y = 224 * (i % 2), base + 46 + 72 * (i // 2)
-        b += T(value, x, y, 30, 600, c["text"], track=-.6) + T(label, x, y + 26, 16.5, 400, c["sub"])
+        x, y = 244 * (i % 2), base + 46 + 72 * (i // 2)
+        b += T(value, x, y, 32, 600, c["text"], track=-.6) + T(label, x, y + 28, 18.5, 400, c["sub"])
     save("hero-small", theme, svg(S, base + 172, alt, b, RISE), LIVE)
 
 
@@ -185,11 +184,11 @@ def links(theme):
     c = THEMES[theme]
     for i, (key, label, note, mark) in enumerate(LINKS):
         last = i > 2
-        b = rule(0, .5, 282, c) + icon(mark, 0, 24, 21, c["accent"])
-        b += T(label, 35, 35, 17, 600, c["text"], track=-.15) + T(note, 35, 58, 15, 400, c["sub"])
+        b = rule(0, .5, 282, c) + icon(mark, 0, 23, 23, c["accent"])
+        b += T(label, 37, 35, 18, 600, c["text"], track=-.15) + T(note, 37, 58, 15, 400, c["sub"])
         b += f'<path fill="none" stroke="{c["sub"]}" stroke-width="1.6" d="M251 35L260 26M253 26H260V33"/>' + (rule(0, 85.5, 282, c) if last else "")
         save(f"link-{key}", theme, svg(282, 86, label, b))
-        b = rule(0, .5, 134, c) + icon(mark, 0, 18, 17, c["accent"]) + T(label, 24, 32, 15.5, 600, c["text"], track=-.1)
+        b = rule(0, .5, 134, c) + icon(mark, 0, 17.5, 17.5, c["accent"]) + T(label, 22.5, 32, 16, 600, c["text"], track=-.1)
         save(f"link-{key}-small", theme, svg(134, 52, label, b + (rule(0, 51.5, 134, c) if last else "")))
 
 
@@ -291,51 +290,14 @@ CONTACT = [
 ]
 
 
-def mix(a, b, t):
-    p = [int(a[i:i + 2], 16) for i in (1, 3, 5)]
-    q = [int(b[i:i + 2], 16) for i in (1, 3, 5)]
-    return "#" + "".join(f"{round(u + (v - u) * t):02x}" for u, v in zip(p, q))
-
-
-def dotted(theme, w):
-    ramp = (["#F2EEFF", "#C8B8FF", "#9A80FF", "#7C5CFF", "#6A4CE0"] if theme == "dark"
-            else ["#0F0B1E", "#2A1F4A", "#4A35A0", "#6A48F2", "#7C5CFF"])
-    s = w / WORD["w"]
-    groups = {}
-    for y, row in enumerate(WORD["t"]):
-        fall = y / (WORD["h"] - 1)
-        for x, v in enumerate(row):
-            if v < .3:
-                continue
-            size = round((.9 - .34 * fall) * min(1, .45 + .62 * v) * 10) / 10
-            groups.setdefault((y, size), []).append((x, y))
-    out = []
-    for (k, size), pts in sorted(groups.items()):
-        px, py = pts[0]
-        d = f"M{px} {py}h0"
-        for x, y in pts[1:]:
-            d += f"m{x - px} {y - py}h0".replace(" -", "-")
-            px, py = x, y
-        at = 4 * k / (WORD["h"] - 1)
-        low = min(3, int(at))
-        out.append(f'<path stroke="{mix(ramp[low], ramp[low + 1], at - low)}" stroke-width="{size}" d="{d}"/>')
-    return f'<g fill="none" stroke-linecap="round" transform="scale({s:.4f}) translate(.5 .5)">{"".join(out)}</g>', WORD["h"] * s
-
-
 def contact(theme):
     c = THEMES[theme]
-    text = "I’m looking for SDE roles, starting with an internship."
-    alt = f"Hiring? {text}"
-    word, h = dotted(theme, W)
-    save("contact", theme, svg(W, h + 74, alt, word + T(text, 0, h + 46, 19, 500, c["text"], track=-.2)))
-    word, h = dotted(theme, S)
-    save("contact-small", theme, svg(S, h + 92, alt, word + rows(text, 0, h + 40, 19, 500, c["text"], S, 27)))
     for key, label, note, mark in CONTACT:
-        b = rule(0, .5, 282, c) + icon(mark, 0, 24, 21, c["accent"])
-        b += T(label, 35, 35, 17, 600, c["text"], track=-.15) + T(note, 35, 58, 15, 400, c["sub"])
+        b = rule(0, .5, 282, c) + icon(mark, 0, 23, 23, c["accent"])
+        b += T(label, 37, 35, 18, 600, c["text"], track=-.15) + T(note, 37, 58, 15, 400, c["sub"])
         b += f'<path fill="none" stroke="{c["sub"]}" stroke-width="1.6" d="M251 35L260 26M253 26H260V33"/>'
         save(f"reach-{key}", theme, svg(282, 78, label, b))
-        b = rule(0, .5, 134, c) + icon(mark, 0, 18, 17, c["accent"]) + T(label, 24, 32, 15.5, 600, c["text"], track=-.1)
+        b = rule(0, .5, 134, c) + icon(mark, 0, 17.5, 17.5, c["accent"]) + T(label, 22.5, 32, 16, 600, c["text"], track=-.1)
         save(f"reach-{key}-small", theme, svg(134, 50, label, b))
 
 
