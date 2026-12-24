@@ -113,7 +113,9 @@ def face(theme):
             d += f"m{x - px} {y - py}h0".replace(" -", "-")
             px, py = x, y
         out.append(f'<path stroke="{c}" stroke-width="{s}" d="{d}"/>')
-    return f'<g fill="none" stroke-linecap="round">{"".join(out)}</g>'
+    wire = "#8F74FF" if theme == "dark" else "#0F0B1E"
+    glasses = f'<path stroke="{wire}" stroke-width=".72" stroke-linejoin="round" d="{FACE["frame"]}"/>'
+    return f'<g fill="none" stroke-linecap="round">{"".join(out)}{glasses}</g>'
 
 
 def figures():
