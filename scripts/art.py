@@ -293,6 +293,12 @@ CONTACT = [
 ]
 
 
+def mix(a, b, t):
+    p = [int(a[i:i + 2], 16) for i in (1, 3, 5)]
+    q = [int(b[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(u + (v - u) * t):02x}" for u, v in zip(p, q))
+
+
 def dotted(theme, w):
     ramp = (["#F2EEFF", "#C8B8FF", "#9A80FF", "#7C5CFF", "#6A4CE0"] if theme == "dark"
             else ["#0F0B1E", "#2A1F4A", "#4A35A0", "#6A48F2", "#7C5CFF"])
