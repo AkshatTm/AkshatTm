@@ -154,8 +154,8 @@ def hero(theme):
     b += rule(0, base, W, c)
     for i, (value, label) in enumerate(figures()):
         x = [0, 270, 466, 662][i]
-        b += T(value, x, 416, 25, 600, c["text"], track=-.5) + T(label, x, 439, 14, 400, c["sub"])
-    save("hero", theme, svg(W, 476, alt, b, RISE), LIVE)
+        b += T(value, x, 418, 28, 600, c["text"], track=-.6) + T(label, x, 443, 15.5, 400, c["sub"])
+    save("hero", theme, svg(W, 482, alt, b, RISE), LIVE)
 
     pw = 300
     top = 262
@@ -166,7 +166,7 @@ def hero(theme):
     b += f'<g class="a a2">{person(S - pw - 8, top, pw, theme)}</g>' + rule(0, base, S, c)
     for i, (value, label) in enumerate(figures()):
         x, y = 224 * (i % 2), base + 46 + 72 * (i // 2)
-        b += T(value, x, y, 27, 600, c["text"], track=-.5) + T(label, x, y + 24, 15.5, 400, c["sub"])
+        b += T(value, x, y, 30, 600, c["text"], track=-.6) + T(label, x, y + 26, 16.5, 400, c["sub"])
     save("hero-small", theme, svg(S, base + 172, alt, b, RISE), LIVE)
 
 
@@ -184,11 +184,11 @@ def links(theme):
     c = THEMES[theme]
     for i, (key, label, note, mark) in enumerate(LINKS):
         last = i > 2
-        b = rule(0, .5, 282, c) + icon(mark, 0, 24, 18, c["accent"])
-        b += T(label, 32, 33, 15.5, 600, c["text"], track=-.1) + T(note, 32, 54, 13.5, 400, c["sub"])
-        b += f'<path fill="none" stroke="{c["sub"]}" stroke-width="1.6" d="M252 33L260 25M254 25H260V31"/>' + (rule(0, 81.5, 282, c) if last else "")
-        save(f"link-{key}", theme, svg(282, 82, label, b))
-        b = rule(0, .5, 134, c) + icon(mark, 0, 18, 16, c["accent"]) + T(label, 23, 31, 14.5, 600, c["text"], track=-.1)
+        b = rule(0, .5, 282, c) + icon(mark, 0, 24, 21, c["accent"])
+        b += T(label, 35, 35, 17, 600, c["text"], track=-.15) + T(note, 35, 58, 15, 400, c["sub"])
+        b += f'<path fill="none" stroke="{c["sub"]}" stroke-width="1.6" d="M251 35L260 26M253 26H260V33"/>' + (rule(0, 85.5, 282, c) if last else "")
+        save(f"link-{key}", theme, svg(282, 86, label, b))
+        b = rule(0, .5, 134, c) + icon(mark, 0, 18, 17, c["accent"]) + T(label, 24, 32, 15.5, 600, c["text"], track=-.1)
         save(f"link-{key}-small", theme, svg(134, 52, label, b + (rule(0, 51.5, 134, c) if last else "")))
 
 
@@ -220,11 +220,11 @@ PROJECTS = [
      "I’ve only just started this one. It will play on Lichess as a bot and aim for 1500 first. Planned so far:",
      [("cplusplus", "C++"), ("", "Bitboards"), ("", "Alpha-beta search"), ("", "UCI protocol")]),
     ("udgam", "Udgam", "SIH 2026", photo,
-     "Works backwards from an oil spill in a radar image to the ships that could have caused it. Detection is 0.942 accurate on 450 unseen scenes.",
+     "Works back from an oil spill in a radar image to ships that could have caused it. Detection is 0.942 accurate on 450 unseen scenes.",
      [("pytorch", "PyTorch"), ("", "U-Net segmentation"), ("", "Sentinel-1 SAR"), ("", "Drift simulation"), ("nextdotjs", "Next.js")]),
-    ("kabtak", "Kab Tak?", "Windows app", photo,
-     "Hindi for “how long?”. You guess how long a task will take, it times you, and it learns how far off you usually are.",
-     [("rust", "Rust"), ("tauri", "Tauri"), ("react", "React"), ("sqlite", "SQLite"), ("", "Empirical Bayes")]),
+    ("greenroom", "Green Room", "Browser and Windows", photo,
+     "Practise a short speech on camera, then mark yourself against a strict checklist. Recordings stay on your device.",
+     [("rust", "Rust"), ("tauri", "Tauri"), ("react", "React"), ("threedotjs", "Three.js"), ("", "Offline speech to text")]),
 ]
 
 
@@ -251,13 +251,16 @@ def projects(theme):
         ih = 184
         iw = ih * 420 / 260
         frame = (f'<clipPath id="p"><rect width="420" height="260" rx="{{r}}"/></clipPath>'
-                 f'<g transform="scale({{s:.4f}})"><g clip-path="url(#p)">{art(key)}</g></g>')
-        x = iw + 44
-        b = frame.format(r=16, s=ih / 260)
-        b += T(title, x, 25, 23, 600, c["text"], track=-.5) + T(status, W, 24, 14, 500, c["accent"], "end")
-        lines = wrap(text, 15.5, 400, W - x)
-        b += rows(text, x, 58, 15.5, 400, c["sub"], W - x, 24)
-        t, _ = tags(stack, x, 58 + len(lines) * 24 - 2, W - x, 13.5, c)
+                 f'<g transform="scale({{s:.4f}})"><g clip-path="url(#p)">{art(key)}</g>'
+                 f'<rect x=".7" y=".7" width="418.6" height="258.6" rx="{{r}}" fill="none" stroke="#8B7BD0" stroke-opacity=".38" stroke-width="1.4"/></g>')
+        room = W - iw - 44
+        flip = i % 2 == 1
+        x = 0 if flip else iw + 44
+        b = f'<g transform="translate({n(W - iw if flip else 0)} 0)">{frame.format(r=16, s=ih / 260)}</g>'
+        b += T(title, x, 25, 23, 600, c["text"], track=-.5) + T(status, x + room, 24, 14, 500, c["accent"], "end")
+        lines = wrap(text, 15.5, 400, room)
+        b += rows(text, x, 58, 15.5, 400, c["sub"], room, 24)
+        t, _ = tags(stack, x, 58 + len(lines) * 24 - 2, room, 13.5, c)
         save(f"project-{key}", theme, svg(W, ih + (42 if last else 68), alt, b + t + rule(0, ih + 41.5, W, c)))
         b = frame.format(r=14, s=S / 420)
         b += T(title, 0, 302, 25, 600, c["text"], track=-.6) + T(status, S, 300, 15.5, 500, c["accent"], "end")
@@ -267,16 +270,46 @@ def projects(theme):
         save(f"project-{key}-small", theme, svg(S, end + (38 if last else 60), alt, b + t + rule(0, end + 37.5, S, c)))
 
 
-def note(theme):
+def demos(theme):
     c = THEMES[theme]
-    ask = "Try Vidura in the browser"
-    credit = "I built Vidura, Udgam and Kab Tak with Claude Code"
-    for name, w, size in (("note", W, 15.5), ("note-small", S, 16)):
-        x = width(ask, size, 600) + 8
-        b = T(ask, 0, 22, size, 600, c["accent"])
-        b += f'<path fill="none" stroke="{c["accent"]}" stroke-width="1.6" d="M{n(x)} 21L{n(x + 8)} 13M{n(x + 2)} 13H{n(x + 8)}V19"/>'
-        b += T(credit, W, 22, size, 400, c["sub"], "end") if w == W else T(credit, 0, 49, size, 400, c["sub"])
-        save(name, theme, svg(w, 30 if w == W else 58, f"{ask}. {credit}.", b))
+    for key, ask in (("vidura", "Try Vidura"), ("greenroom", "Try Green Room")):
+        for name, w, size in ((f"try-{key}", 282, 15.5), (f"try-{key}-small", 140, 16)):
+            x = width(ask, size, 600) + 7
+            b = T(ask, 0, 22, size, 600, c["accent"])
+            b += f'<path fill="none" stroke="{c["accent"]}" stroke-width="1.6" d="M{n(x)} 21L{n(x + 8)} 13M{n(x + 2)} 13H{n(x + 8)}V19"/>'
+            save(name, theme, svg(w, 32, ask, b))
+    credit = "All but the chess engine were built with Claude Code"
+    save("credit", theme, svg(W, 28, credit, T(credit, 0, 18, 14, 400, c["sub"])))
+    save("credit-small", theme, svg(S, 30, credit, T(credit, 0, 20, 15.5, 400, c["sub"])))
+
+
+CONTACT = [
+    ("email", "Email me", "Email", "envelope-simple"),
+    ("linkedin", "Connect on LinkedIn", "LinkedIn", "linkedin-logo"),
+    ("place", PLACE, "Phagwara", "map-pin"),
+]
+
+
+def contact(theme):
+    c = THEMES[theme]
+    head = "I’m looking for SDE roles"
+    text = "If you’re hiring interns, or want to talk about any of these projects, send me a message."
+    b = rule(0, .5, W, c) + T(head, 0, 82, 34, 600, c["text"], track=-1) + T(text, 0, 116, 15.5, 400, c["sub"])
+    save("contact", theme, svg(W, 142, f"{head}. {text}", b))
+    b = rule(0, .5, S, c) + T(head, 0, 72, 31, 600, c["text"], track=-.9) + rows(text, 0, 106, 16.5, 400, c["sub"], S, 25)
+    save("contact-small", theme, svg(S, 150, f"{head}. {text}", b))
+    for i, (key, label, short, mark) in enumerate(CONTACT):
+        main = key == "email"
+        ink = "#FFFFFF" if main else c["text"]
+        look = 'fill="#6A48F2"' if main else f'fill="none" stroke="{c["line"]}"'
+        for name, w, h, words, size, gap in ((f"reach-{key}", 282, 52, label, 15.5, 16), (f"reach-{key}-small", 140, 46, short, 15.5, 8)):
+            x0 = gap * i / 3
+            bw = w - gap * 2 / 3
+            span = 26 + width(words, size, 600)
+            x = x0 + (bw - span) / 2
+            b = f'<rect x="{n(x0 + .5)}" y=".5" width="{n(bw - 1)}" height="{h - 1}" rx="10" {look}/>'
+            b += icon(mark, x, h / 2 - 9, 18, ink if main else c["accent"]) + T(words, x + 26, h / 2 + 5.5, size, 600, ink, track=-.1)
+            save(name, theme, svg(w, h, label, b))
 
 
 NOTES = {
@@ -295,16 +328,20 @@ def badges(theme):
     alt = "GitHub achievements: " + ", ".join(f'{a["name"]} {a["tier"]}'.strip() for a in earned)
     for name, w, across, size in (("badges", W, 4, 104), ("badges-small", S, 2, 96)):
         step = w / across
-        cell = size + 84
+        cell = size + 92
         b = T("Badges I’ve picked up on GitHub", 0, 24, 20, 600, c["text"], track=-.35)
         for i, a in enumerate(earned):
-            x, y = step * (i % across), 48 + cell * (i // across)
-            b += f'<image x="{n(x - 3)}" y="{n(y)}" width="{size}" height="{size}" href="{a["image"]}"/>'
-            b += T(a["name"], x, y + size + 28, 17, 600, c["text"], track=-.2)
-            if a["tier"]:
-                b += T(a["tier"], x + width(a["name"], 17, 600, -.2) + 7, y + size + 28, 16, 500, c["accent"])
-            b += rows(NOTES.get(a["name"], ""), x, y + size + 51, 15, 400, c["sub"], step - 24, 20)
-        save(name, theme, svg(w, 48 + cell * math.ceil(len(earned) / across), alt, b), LIVE)
+            x, y = step * (i % across + .5), 52 + cell * (i // across)
+            b += f'<image x="{n(x - size / 2)}" y="{n(y)}" width="{size}" height="{size}" href="{a["image"]}"/>'
+            tier = f' {a["tier"]}' if a["tier"] else ""
+            full = width(a["name"], 17, 600, -.2) + (width(a["tier"], 16, 500) + 7 if tier else 0)
+            left = x - full / 2
+            b += T(a["name"], left, y + size + 28, 17, 600, c["text"], track=-.2)
+            if tier:
+                b += T(a["tier"], left + full, y + size + 28, 16, 500, c["accent"], "end")
+            for k, line in enumerate(wrap(NOTES.get(a["name"], ""), 15, 400, step - 30)):
+                b += T(line, x, y + size + 52 + k * 20, 15, 400, c["sub"], "middle")
+        save(name, theme, svg(w, 56 + cell * math.ceil(len(earned) / across), alt, b), LIVE)
 
 
 FACTS = [
@@ -448,7 +485,8 @@ def main():
         hero(theme)
         links(theme)
         projects(theme)
-        note(theme)
+        demos(theme)
+        contact(theme)
         badges(theme)
         about(theme)
         activity(theme)
