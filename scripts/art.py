@@ -385,24 +385,26 @@ def about(theme):
         b = T("Study and teams", x, y + 24, 20, 600, c["text"], track=-.35)
         for i, (a, d) in enumerate(FACTS):
             t = y + 48 + i * 70
-            b += rule(x, t + .5, w, c) + T(a, x, t + 31, 15, 600, c["text"], track=-.1) + T(d, x, t + 53, 13.5, 400, c["sub"])
-        return b
+            b += rule(x, t + .5, w, c) + T(a, x, t + 30, 15, 600, c["text"], track=-.1) + T(d, x, t + 51.5, 13.5, 400, c["sub"])
+        return b + rule(x, y + 48 + len(FACTS) * 70 + .5, w, c)
 
     def tools(x, y, w):
         b = T("What I work with", x, y + 24, 20, 600, c["text"], track=-.35)
+        wide = [max(28 + width(label, 14.5, 500) for _, label in TOOLS[k::3]) for k in range(3)]
+        gap = (w - sum(wide)) / 2
         for i, (mark, label) in enumerate(TOOLS):
             col, r = i % 3, i // 3
             t = y + 48 + r * 70
             if not col:
                 b += rule(x, t + .5, w, c)
-            px = x + [0, w * .34, w * .715][col]
+            px = x + sum(wide[:col]) + gap * col
             b += icon(mark, px, t + 26, 18, c["accent"]) + T(label, px + 28, t + 40, 14.5, 500, c["text"])
-        return b
+        return b + rule(x, y + 48 + len(TOOLS) // 3 * 70 + .5, w, c)
 
     alt = "; ".join(f"{a}, {d}" for a, d in FACTS) + ". Works with " + ", ".join(l for _, l in TOOLS)
     half = (W - 64) / 2
-    save("about", theme, svg(W, 336, alt, study(0, 0, half) + tools(half + 64, 0, half)))
-    save("about-small", theme, svg(S, 716, alt, study(0, 0, S) + tools(0, 380, S)))
+    save("about", theme, svg(W, 350, alt, study(0, 0, half) + tools(half + 64, 0, half)))
+    save("about-small", theme, svg(S, 726, alt, study(0, 0, S) + tools(0, 380, S)))
 
 
 def smooth(points):
