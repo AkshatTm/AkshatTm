@@ -153,7 +153,7 @@ def hero(theme):
     b += icon("map-pin", -2, 290.5, 17, c["accent"]) + T(PLACE, 20, 304, 15.5, 400, c["sub"]) + "</g>"
     b += rule(0, base, W, c)
     wide = [max(width(value, 30, 600, -.6), width(label, 17.5, 400)) for value, label in figures()]
-    gap = (W - sum(wide)) / (len(wide) - 1)
+    gap = (W - sum(wide)) / len(wide)
     for i, (value, label) in enumerate(figures()):
         x = sum(wide[:i]) + gap * i
         b += T(value, x, 420, 30, 600, c["text"], track=-.6) + T(label, x, 447, 17.5, 400, c["sub"])
@@ -166,7 +166,8 @@ def hero(theme):
     b += T(ROLE, 0, 174, 16.5, 400, c["sub"]) + T("B.Tech CSE ’28, LPU", 0, 201, 16.5, 400, c["sub"])
     b += icon("map-pin", -2, 214, 18, c["accent"]) + T(PLACE, 21, 228, 16.5, 400, c["sub"]) + "</g>"
     b += f'<g class="a a2">{person(S - pw - 8, top, pw, theme)}</g>' + rule(0, base, S, c)
-    right = S - max(max(width(value, 32, 600, -.6), width(label, 18.5, 400)) for value, label in figures()[1::2])
+    wide = [max(max(width(value, 32, 600, -.6), width(label, 18.5, 400)) for value, label in figures()[k::2]) for k in range(2)]
+    right = wide[0] + (S - sum(wide)) / 2
     for i, (value, label) in enumerate(figures()):
         x, y = right * (i % 2), base + 46 + 72 * (i // 2)
         b += T(value, x, y, 32, 600, c["text"], track=-.6) + T(label, x, y + 28, 18.5, 400, c["sub"])
@@ -197,7 +198,7 @@ def slim(label, note):
 
 def spread(items, cell, measure):
     wide = [max(measure(label, note) for _, label, note, _ in items[k::3]) for k in range(3)]
-    gap = (cell * 3 - sum(wide)) / 2
+    gap = (cell * 3 - sum(wide)) / 3
     return [min(cell - wide[k], max(0, sum(wide[:k]) + gap * k - cell * k)) for k in range(3)]
 
 
