@@ -1,49 +1,39 @@
 <div align="center">
 
-<img src="assets/hero.svg" width="100%" alt="Akshat Tomar — Open to SDE internships. B.Tech CSE at LPU, focus on deep learning, aiming for SDE roles at product companies." />
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/hero-small-dark.svg">
+    <source media="(max-width: 600px)" srcset="assets/hero-small-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+    <img src="assets/hero-light.svg" width="824" alt="Hi, I'm Akshat TM. I train models and build the apps around them. Third-year CSE student at LPU, looking for an SDE internship.">
+  </picture>
 
-<a href="https://www.linkedin.com/in/akshattm/"><img src="assets/btn-linkedin.svg" width="30%" alt="LinkedIn" /></a>&nbsp;
-<a href="mailto:akshattmofficial@gmail.com"><img src="assets/btn-email.svg" width="30%" alt="Email" /></a>&nbsp;
-<a href="https://leetcode.com/u/AkshatTm"><img src="assets/btn-leetcode.svg" width="30%" alt="LeetCode" /></a>
+  <br>
 
-<br/><br/>
+  <a href="https://akshattm.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-portfolio-dark.svg"><img src="assets/link-portfolio-light.svg" height="46" alt="Portfolio"></picture></a>
+  <a href="https://github.com/AkshatTm/AkshatTm/blob/main/resume/Akshat_Tomar_Resume.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-resume-dark.svg"><img src="assets/link-resume-light.svg" height="46" alt="Resume (PDF)"></picture></a>
+  <a href="https://www.linkedin.com/in/akshattm/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-linkedin-dark.svg"><img src="assets/link-linkedin-light.svg" height="46" alt="LinkedIn"></picture></a>
+  <a href="mailto:akshattmofficial@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-email-dark.svg"><img src="assets/link-email-light.svg" height="46" alt="Email"></picture></a>
+  <a href="https://leetcode.com/u/AkshatTm"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-leetcode-dark.svg"><img src="assets/link-leetcode-light.svg" height="46" alt="LeetCode"></picture></a>
+  <a href="https://huggingface.co/AkshatTm"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-huggingface-dark.svg"><img src="assets/link-huggingface-light.svg" height="46" alt="Hugging Face"></picture></a>
 
-<img src="assets/sec-projects.svg" width="100%" alt="Things I've built, with Claude Code" />
+  <br><br>
 
-<a href="https://github.com/AkshatTm/Vidura-IPO-X-Ray"><img src="assets/p-vidura.svg" width="49%" alt="Vidura" /></a>
-<a href="https://github.com/AkshatTm/Udgam-SIH-PS143"><img src="assets/p-udgam.svg" width="49%" alt="Udgam" /></a>
-<a href="https://github.com/AkshatTm/GreenRoom"><img src="assets/p-greenroom.svg" width="49%" alt="GreenRoom" /></a>
-<a href="https://github.com/AkshatTm/sumi"><img src="assets/p-sumi.svg" width="49%" alt="Sumi" /></a>
-<a href="https://github.com/AkshatTm/Kab-Tak"><img src="assets/p-kabtak.svg" width="49%" alt="Kab Tak?" /></a>
-<a href="https://github.com/AkshatTm/dailies"><img src="assets/p-dailies.svg" width="49%" alt="Dailies" /></a>
+  <a href="https://github.com/AkshatTm/Vidura-IPO-X-Ray"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-vidura-dark.svg"><img src="assets/card-vidura-light.svg" width="404" alt="Vidura: reads an IPO filing on your laptop and points out the red flags, with the page number for each."></picture></a><a href="https://github.com/AkshatTm/chess-engine"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-chess-dark.svg"><img src="assets/card-chess-light.svg" width="404" alt="Chess engine: just started. It will play on Lichess as a bot, and the first target is a rating above 1500."></picture></a><br>
+  <a href="https://github.com/AkshatTm/Udgam-SIH-PS143"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-udgam-dark.svg"><img src="assets/card-udgam-light.svg" width="404" alt="Udgam: starts from an oil spill in a satellite image and works backwards to the ships that could have caused it."></picture></a><a href="https://github.com/AkshatTm/Kab-Tak"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-kabtak-dark.svg"><img src="assets/card-kabtak-light.svg" width="404" alt="Kab Tak?: times your work, learns how far off your guesses are, and corrects them."></picture></a><br>
 
-<br/><br/>
+  You can <a href="https://vidura-ipo-xray.vercel.app">try Vidura in the browser</a>. I built Vidura, Udgam and Kab Tak with Claude Code.
 
-<img src="assets/sec-stack.svg" width="100%" alt="Stack" />
+  <br><br>
 
-<img src="assets/stack.svg" width="100%" alt="C++, Rust, Python, TypeScript, React, Next.js, FastAPI, Tauri, SQLite, Git, Linux" />
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/about-dark.svg"><img src="assets/about-light.svg" width="404" alt="B.Tech CSE at Lovely Professional University, 2024 to 2028. Integration lead on a team of six at Smart India Hackathon 2026. President of the EY Transforming club at LPU. Coordinator on the Student Academic Advisory Committee."></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tools-dark.svg"><img src="assets/tools-light.svg" width="404" alt="C++, Python, JavaScript, PyTorch, Hugging Face, scikit-learn, React, FastAPI, Tailwind, PostgreSQL, Git, Linux"></picture>
 
-<br/><br/>
+  <br><br>
 
-<img src="assets/sec-achievements.svg" width="100%" alt="Achievements" />
-
-<img src="https://github.githubassets.com/assets/pull-shark-silver-0643f87ac9fd.png" width="96" alt="Pull Shark x3" title="Pull Shark ×3" />&nbsp;&nbsp;&nbsp;
-<img src="https://github.githubassets.com/assets/pair-extraordinaire-silver-a0b2b472348c.png" width="96" alt="Pair Extraordinaire x3" title="Pair Extraordinaire ×3" />&nbsp;&nbsp;&nbsp;
-<img src="https://github.githubassets.com/assets/quickdraw-default--medium-0bdca502f5b4.png" width="96" alt="Quickdraw" title="Quickdraw" />&nbsp;&nbsp;&nbsp;
-<img src="https://github.githubassets.com/assets/yolo-default-be0bbff04951.png" width="96" alt="YOLO" title="YOLO" />
-
-<br/><br/>
-
-<img src="assets/sec-activity.svg" width="100%" alt="Activity" />
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/AkshatTm/AkshatTm/output/snake-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/AkshatTm/AkshatTm/output/snake.svg" />
-  <img alt="A snake eating my real contribution graph" src="https://raw.githubusercontent.com/AkshatTm/AkshatTm/output/snake.svg" width="100%" />
-</picture>
-
-<br/><br/>
-
-<a href="mailto:akshattmofficial@gmail.com"><img src="assets/footer.svg" width="100%" alt="Hiring SDE interns? Let's talk. akshattmofficial@gmail.com" /></a>
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/activity-small-dark.svg">
+    <source media="(max-width: 600px)" srcset="assets/activity-small-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/activity-dark.svg">
+    <img src="assets/activity-light.svg" width="824" alt="My GitHub activity over the last 16 weeks: a line chart by day, with a small city below it where every active day is a building.">
+  </picture>
 
 </div>

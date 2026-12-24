@@ -5,7 +5,7 @@ on:
     - cron: "17 1 * * *"
   workflow_dispatch:
   push:
-    branches: [main, redesign]
+    branches: [main]
     paths: ["scripts/**", ".github/workflows/profile.yml"]
 
 permissions:
@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/live.py
+      - run: python3 scripts/live.py && python3 scripts/art.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PROFILE_USER: ${{ github.repository_owner }}
