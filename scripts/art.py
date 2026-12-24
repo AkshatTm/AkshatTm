@@ -152,8 +152,10 @@ def hero(theme):
     b += T(ROLE, 0, 252, 15.5, 400, c["sub"]) + T(STUDY, 0, 278, 15.5, 400, c["sub"])
     b += icon("map-pin", -2, 290.5, 17, c["accent"]) + T(PLACE, 20, 304, 15.5, 400, c["sub"]) + "</g>"
     b += rule(0, base, W, c)
+    wide = [max(width(value, 30, 600, -.6), width(label, 17.5, 400)) for value, label in figures()]
+    gap = (W - sum(wide)) / (len(wide) - 1)
     for i, (value, label) in enumerate(figures()):
-        x = [0, 270, 466, 662][i]
+        x = sum(wide[:i]) + gap * i
         b += T(value, x, 420, 30, 600, c["text"], track=-.6) + T(label, x, 447, 17.5, 400, c["sub"])
     save("hero", theme, svg(W, 482, alt, b, RISE), LIVE)
 
@@ -164,8 +166,9 @@ def hero(theme):
     b += T(ROLE, 0, 174, 16.5, 400, c["sub"]) + T("B.Tech CSE ’28, LPU", 0, 201, 16.5, 400, c["sub"])
     b += icon("map-pin", -2, 214, 18, c["accent"]) + T(PLACE, 21, 228, 16.5, 400, c["sub"]) + "</g>"
     b += f'<g class="a a2">{person(S - pw - 8, top, pw, theme)}</g>' + rule(0, base, S, c)
+    right = S - max(max(width(value, 32, 600, -.6), width(label, 18.5, 400)) for value, label in figures()[1::2])
     for i, (value, label) in enumerate(figures()):
-        x, y = 244 * (i % 2), base + 46 + 72 * (i // 2)
+        x, y = right * (i % 2), base + 46 + 72 * (i // 2)
         b += T(value, x, y, 32, 600, c["text"], track=-.6) + T(label, x, y + 28, 18.5, 400, c["sub"])
     save("hero-small", theme, svg(S, base + 172, alt, b, RISE), LIVE)
 
@@ -184,16 +187,40 @@ def arrow(x, c):
     return f'<path fill="none" stroke="{c["sub"]}" stroke-width="1.6" transform="translate({n(x)} 0)" d="M0 34L8 26M1.5 26H8V32.5"/>'
 
 
+def span(label, note):
+    return max(37 + width(label, 18, 600, -.15) + 16, 37 + width(note, 15, 400))
+
+
+def slim(label, note):
+    return 22.5 + width(label, 16, 600, -.1)
+
+
+def spread(items, cell, measure):
+    wide = [max(measure(label, note) for _, label, note, _ in items[k::3]) for k in range(3)]
+    gap = (cell * 3 - sum(wide)) / 2
+    return [min(cell - wide[k], max(0, sum(wide[:k]) + gap * k - cell * k)) for k in range(3)]
+
+
+def link(label, note, mark, x, y, c):
+    b = icon(mark, 0, 23, 23, c["accent"]) + T(label, 37, 35, 18, 600, c["text"], track=-.15)
+    b += T(note, 37, 58, 15, 400, c["sub"]) + arrow(37 + width(label, 18, 600, -.15) + 8, c)
+    return f'<g transform="translate({n(x)} {y})">{b}</g>'
+
+
+def chip(label, mark, x, y, c):
+    b = icon(mark, 0, 17.5, 17.5, c["accent"]) + T(label, 22.5, 32, 16, 600, c["text"], track=-.1)
+    return f'<g transform="translate({n(x)} {y})">{b}</g>'
+
+
 def links(theme):
     c = THEMES[theme]
+    big, small = spread(LINKS, 282, span), spread(LINKS, 134, slim)
     for i, (key, label, note, mark) in enumerate(LINKS):
         last = i > 2
-        b = rule(0, .5, 282, c) + icon(mark, 0, 23, 23, c["accent"])
-        b += T(label, 37, 35, 18, 600, c["text"], track=-.15) + T(note, 37, 58, 15, 400, c["sub"])
-        b += arrow(37 + width(label, 18, 600, -.15) + 8, c) + (rule(0, 85.5, 282, c) if last else "")
+        b = rule(0, .5, 282, c) + link(label, note, mark, big[i % 3], 0, c) + (rule(0, 85.5, 282, c) if last else "")
         save(f"link-{key}", theme, svg(282, 86, label, b))
-        b = rule(0, .5, 134, c) + icon(mark, 0, 17.5, 17.5, c["accent"]) + T(label, 22.5, 32, 16, 600, c["text"], track=-.1)
-        save(f"link-{key}-small", theme, svg(134, 52, label, b + (rule(0, 51.5, 134, c) if last else "")))
+        b = rule(0, .5, 134, c) + chip(label, mark, small[i % 3], 0, c) + (rule(0, 51.5, 134, c) if last else "")
+        save(f"link-{key}-small", theme, svg(134, 52, label, b))
 
 
 def photo(name):
@@ -299,13 +326,10 @@ def contact(theme):
     text = "I’m looking for SDE roles, starting with an internship."
     save("contact", theme, svg(W, 64, text, rule(0, .5, W, c) + T(text, 0, 49, 19, 500, c["text"], track=-.2)))
     save("contact-small", theme, svg(S, 88, text, rule(0, .5, S, c) + rows(text, 0, 44, 19, 500, c["text"], S, 27)))
-    for key, label, note, mark in CONTACT:
-        b = icon(mark, 0, 11, 23, c["accent"])
-        b += T(label, 37, 23, 18, 600, c["text"], track=-.15) + T(note, 37, 46, 15, 400, c["sub"])
-        b += f'<g transform="translate(0 -12)">{arrow(37 + width(label, 18, 600, -.15) + 8, c)}</g>'
-        save(f"reach-{key}", theme, svg(282, 60, label, b))
-        b = icon(mark, 0, 7.5, 17.5, c["accent"]) + T(label, 22.5, 22, 16, 600, c["text"], track=-.1)
-        save(f"reach-{key}-small", theme, svg(134, 36, label, b))
+    big, small = spread(CONTACT, 282, span), spread(CONTACT, 134, slim)
+    for i, (key, label, note, mark) in enumerate(CONTACT):
+        save(f"reach-{key}", theme, svg(282, 60, label, link(label, note, mark, big[i], -12, c)))
+        save(f"reach-{key}-small", theme, svg(134, 36, label, chip(label, mark, small[i], -10, c)))
 
 
 NOTES = {
