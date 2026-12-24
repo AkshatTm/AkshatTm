@@ -145,29 +145,29 @@ def person(x, y, w, theme):
 def hero(theme):
     c = THEMES[theme]
     alt = f"Akshat TM. {LEAD}. {ROLE}. {STUDY}. {PLACE}."
-    base = 386
-    pw = 366
-    b = f'<g class="a a2">{person(W - pw, base - pw * FACE["h"] / FACE["w"], pw, theme)}</g>'
-    b += f'<g class="a">{wordmark(-7, 156, 146, c)}{T(LEAD, 0, 222, 29, 600, c["text"], track=-.5)}</g><g class="a a3">'
-    b += T(ROLE, 0, 264, 18, 400, c["sub"]) + T(STUDY, 0, 292, 18, 400, c["sub"])
-    b += icon("map-pin", -2, 305, 19, c["accent"]) + T(PLACE, 23, 320, 18, 400, c["sub"]) + "</g>"
+    base = 372
+    pw = 322
+    b = f'<g class="a a2">{person(W - pw - 14, base - pw * FACE["h"] / FACE["w"], pw, theme)}</g>'
+    b += f'<g class="a">{wordmark(-5, 158, 116, c)}{T(LEAD, 0, 212, 23, 600, c["text"], track=-.35)}</g><g class="a a3">'
+    b += T(ROLE, 0, 252, 15.5, 400, c["sub"]) + T(STUDY, 0, 278, 15.5, 400, c["sub"])
+    b += icon("map-pin", -2, 290.5, 17, c["accent"]) + T(PLACE, 20, 304, 15.5, 400, c["sub"]) + "</g>"
     b += rule(0, base, W, c)
     for i, (value, label) in enumerate(figures()):
         x = [0, 270, 466, 662][i]
-        b += T(value, x, 430, 32, 600, c["text"], track=-.8) + T(label, x, 455, 16, 400, c["sub"])
-    save("hero", theme, svg(W, 478, alt, b, RISE), LIVE)
+        b += T(value, x, 416, 25, 600, c["text"], track=-.5) + T(label, x, 439, 14, 400, c["sub"])
+    save("hero", theme, svg(W, 476, alt, b, RISE), LIVE)
 
-    pw = 340
+    pw = 300
     top = 262
     base = top + pw * FACE["h"] / FACE["w"]
-    b = f'<g class="a">{wordmark(-5, 96, 116, c)}{T(LEAD, 0, 146, 26, 600, c["text"], track=-.4)}</g><g class="a a3">'
-    b += T(ROLE, 0, 182, 18, 400, c["sub"]) + T("B.Tech CSE ’28, LPU", 0, 209, 18, 400, c["sub"])
-    b += icon("map-pin", -2, 221, 19, c["accent"]) + T(PLACE, 23, 236, 18, 400, c["sub"]) + "</g>"
-    b += f'<g class="a a2">{person(S - pw, top, pw, theme)}</g>' + rule(0, base, S, c)
+    b = f'<g class="a">{wordmark(-4, 88, 96, c)}{T(LEAD, 0, 136, 23, 600, c["text"], track=-.35)}</g><g class="a a3">'
+    b += T(ROLE, 0, 174, 16.5, 400, c["sub"]) + T("B.Tech CSE ’28, LPU", 0, 201, 16.5, 400, c["sub"])
+    b += icon("map-pin", -2, 214, 18, c["accent"]) + T(PLACE, 21, 228, 16.5, 400, c["sub"]) + "</g>"
+    b += f'<g class="a a2">{person(S - pw - 8, top, pw, theme)}</g>' + rule(0, base, S, c)
     for i, (value, label) in enumerate(figures()):
-        x, y = 224 * (i % 2), base + 44 + 72 * (i // 2)
-        b += T(value, x, y, 32, 600, c["text"], track=-.8) + T(label, x, y + 25, 16, 400, c["sub"])
-    save("hero-small", theme, svg(S, base + 160, alt, b, RISE), LIVE)
+        x, y = 224 * (i % 2), base + 46 + 72 * (i // 2)
+        b += T(value, x, y, 27, 600, c["text"], track=-.5) + T(label, x, y + 24, 15.5, 400, c["sub"])
+    save("hero-small", theme, svg(S, base + 172, alt, b, RISE), LIVE)
 
 
 LINKS = [
@@ -184,12 +184,12 @@ def links(theme):
     c = THEMES[theme]
     for i, (key, label, note, mark) in enumerate(LINKS):
         last = i > 2
-        b = rule(0, .5, 282, c) + icon(mark, 0, 20, 22, c["accent"])
-        b += T(label, 34, 31, 18, 600, c["text"], track=-.2) + T(note, 34, 53, 15.5, 400, c["sub"])
-        b += f'<path fill="none" stroke="{c["sub"]}" stroke-width="1.6" d="M251 31L260 22M253 22H260V29"/>' + (rule(0, 74.5, 282, c) if last else "")
-        save(f"link-{key}", theme, svg(282, 75, label, b))
-        b = rule(0, .5, 134, c) + icon(mark, 0, 15, 17, c["accent"]) + T(label, 24, 29, 15.5, 600, c["text"], track=-.2)
-        save(f"link-{key}-small", theme, svg(134, 47, label, b + (rule(0, 46.5, 134, c) if last else "")))
+        b = rule(0, .5, 282, c) + icon(mark, 0, 24, 18, c["accent"])
+        b += T(label, 32, 33, 15.5, 600, c["text"], track=-.1) + T(note, 32, 54, 13.5, 400, c["sub"])
+        b += f'<path fill="none" stroke="{c["sub"]}" stroke-width="1.6" d="M252 33L260 25M254 25H260V31"/>' + (rule(0, 81.5, 282, c) if last else "")
+        save(f"link-{key}", theme, svg(282, 82, label, b))
+        b = rule(0, .5, 134, c) + icon(mark, 0, 18, 16, c["accent"]) + T(label, 23, 31, 14.5, 600, c["text"], track=-.1)
+        save(f"link-{key}-small", theme, svg(134, 52, label, b + (rule(0, 51.5, 134, c) if last else "")))
 
 
 def photo(name):
@@ -220,7 +220,7 @@ PROJECTS = [
      "I’ve only just started this one. It will play on Lichess as a bot and aim for 1500 first. Planned so far:",
      [("cplusplus", "C++"), ("", "Bitboards"), ("", "Alpha-beta search"), ("", "UCI protocol")]),
     ("udgam", "Udgam", "SIH 2026", photo,
-     "Works backwards from an oil spill in a radar image to the ships that could have caused it. The detector got 0.942 accuracy on 450 unseen scenes.",
+     "Works backwards from an oil spill in a radar image to the ships that could have caused it. Detection is 0.942 accurate on 450 unseen scenes.",
      [("pytorch", "PyTorch"), ("", "U-Net segmentation"), ("", "Sentinel-1 SAR"), ("", "Drift simulation"), ("nextdotjs", "Next.js")]),
     ("kabtak", "Kab Tak?", "Windows app", photo,
      "Hindi for “how long?”. You guess how long a task will take, it times you, and it learns how far off you usually are.",
@@ -228,41 +228,55 @@ PROJECTS = [
 ]
 
 
-def tags(items, x, y, limit, c):
-    b, left = "", x
+def tags(items, x, y, limit, size, c):
+    b, left, h = "", x, size + 14
+    gap = size + 7
     for mark, label in items:
-        w = 11 + (22 if mark else 0) + width(label, 15, 500) + 11
+        w = 20 + (gap if mark else 0) + width(label, size, 500)
         if x + w > left + limit:
-            x, y = left, y + 40
-        b += f'<rect x="{n(x + .5)}" y="{n(y + .5)}" width="{n(w - 1)}" height="31" rx="7" fill="none" stroke="{c["line"]}"/>'
+            x, y = left, y + h + 8
+        b += f'<rect x="{n(x + .5)}" y="{n(y + .5)}" width="{n(w - 1)}" height="{n(h - 1)}" rx="6" fill="none" stroke="{c["line"]}"/>'
         if mark:
-            b += icon(mark, x + 11, y + 8, 16, c["accent"])
-        b += T(label, x + 11 + (22 if mark else 0), y + 21, 15, 500, c["text"])
-        x += w + 8
-    return b, y + 32
+            b += icon(mark, x + 10, y + 7, size, c["accent"])
+        b += T(label, x + 10 + (gap if mark else 0), y + h / 2 + size * .36, size, 500, c["text"])
+        x += w + 7
+    return b, y + h
 
 
 def projects(theme):
     c = THEMES[theme]
-    for key, title, status, art, text, stack in PROJECTS:
+    for i, (key, title, status, art, text, stack) in enumerate(PROJECTS):
         alt = f"{title}. {text} {', '.join(l for _, l in stack)}."
-        ih = 200
+        last = i == len(PROJECTS) - 1
+        ih = 184
         iw = ih * 420 / 260
         frame = (f'<clipPath id="p"><rect width="420" height="260" rx="{{r}}"/></clipPath>'
                  f'<g transform="scale({{s:.4f}})"><g clip-path="url(#p)">{art(key)}</g></g>')
-        x = iw + 32
-        b = frame.format(r=17, s=ih / 260)
-        b += T(title, x, 26, 30, 600, c["text"], track=-.9) + T(status, W, 24, 16, 500, c["accent"], "end")
-        lines = wrap(text, 17.5, 400, W - x)
-        b += rows(text, x, 60, 17.5, 400, c["sub"], W - x, 26)
-        t, _ = tags(stack, x, 60 + len(lines) * 26 - 7, W - x, c)
-        save(f"project-{key}", theme, svg(W, ih + 24, alt, b + t))
+        x = iw + 44
+        b = frame.format(r=16, s=ih / 260)
+        b += T(title, x, 25, 23, 600, c["text"], track=-.5) + T(status, W, 24, 14, 500, c["accent"], "end")
+        lines = wrap(text, 15.5, 400, W - x)
+        b += rows(text, x, 58, 15.5, 400, c["sub"], W - x, 24)
+        t, _ = tags(stack, x, 58 + len(lines) * 24 - 2, W - x, 13.5, c)
+        save(f"project-{key}", theme, svg(W, ih + (42 if last else 68), alt, b + t + rule(0, ih + 41.5, W, c)))
         b = frame.format(r=14, s=S / 420)
-        b += T(title, 0, 300, 28, 600, c["text"], track=-.8) + T(status, S, 298, 17, 500, c["accent"], "end")
-        lines = wrap(text, 18, 400, S)
-        b += rows(text, 0, 332, 18, 400, c["sub"], S, 26)
-        t, end = tags(stack, 0, 332 + len(lines) * 26 - 6, S, c)
-        save(f"project-{key}-small", theme, svg(S, end + 28, alt, b + t))
+        b += T(title, 0, 302, 25, 600, c["text"], track=-.6) + T(status, S, 300, 15.5, 500, c["accent"], "end")
+        lines = wrap(text, 16.5, 400, S)
+        b += rows(text, 0, 336, 16.5, 400, c["sub"], S, 25)
+        t, end = tags(stack, 0, 336 + len(lines) * 25 - 2, S, 14.5, c)
+        save(f"project-{key}-small", theme, svg(S, end + (38 if last else 60), alt, b + t + rule(0, end + 37.5, S, c)))
+
+
+def note(theme):
+    c = THEMES[theme]
+    ask = "Try Vidura in the browser"
+    credit = "I built Vidura, Udgam and Kab Tak with Claude Code"
+    for name, w, size in (("note", W, 15.5), ("note-small", S, 16)):
+        x = width(ask, size, 600) + 8
+        b = T(ask, 0, 22, size, 600, c["accent"])
+        b += f'<path fill="none" stroke="{c["accent"]}" stroke-width="1.6" d="M{n(x)} 21L{n(x + 8)} 13M{n(x + 2)} 13H{n(x + 8)}V19"/>'
+        b += T(credit, W, 22, size, 400, c["sub"], "end") if w == W else T(credit, 0, 49, size, 400, c["sub"])
+        save(name, theme, svg(w, 30 if w == W else 58, f"{ask}. {credit}.", b))
 
 
 NOTES = {
@@ -282,7 +296,7 @@ def badges(theme):
     for name, w, across, size in (("badges", W, 4, 104), ("badges-small", S, 2, 96)):
         step = w / across
         cell = size + 84
-        b = T("Badges I’ve picked up on GitHub", 0, 24, 24, 600, c["text"], track=-.6)
+        b = T("Badges I’ve picked up on GitHub", 0, 24, 20, 600, c["text"], track=-.35)
         for i, a in enumerate(earned):
             x, y = step * (i % across), 48 + cell * (i // across)
             b += f'<image x="{n(x - 3)}" y="{n(y)}" width="{size}" height="{size}" href="{a["image"]}"/>'
@@ -311,27 +325,27 @@ def about(theme):
     c = THEMES[theme]
 
     def study(x, y, w):
-        b = T("Study and teams", x, y + 24, 24, 600, c["text"], track=-.6)
+        b = T("Study and teams", x, y + 24, 20, 600, c["text"], track=-.35)
         for i, (a, d) in enumerate(FACTS):
-            t = y + 46 + i * 62
-            b += rule(x, t + .5, w, c) + T(a, x, t + 27, 17, 600, c["text"], track=-.2) + T(d, x, t + 49, 15.5, 400, c["sub"])
+            t = y + 48 + i * 70
+            b += rule(x, t + .5, w, c) + T(a, x, t + 31, 15, 600, c["text"], track=-.1) + T(d, x, t + 53, 13.5, 400, c["sub"])
         return b
 
     def tools(x, y, w):
-        b = T("What I work with", x, y + 24, 24, 600, c["text"], track=-.6)
+        b = T("What I work with", x, y + 24, 20, 600, c["text"], track=-.35)
         for i, (mark, label) in enumerate(TOOLS):
             col, r = i % 3, i // 3
-            t = y + 46 + r * 62
+            t = y + 48 + r * 70
             if not col:
                 b += rule(x, t + .5, w, c)
             px = x + [0, w * .34, w * .715][col]
-            b += icon(mark, px, t + 20, 22, c["accent"]) + T(label, px + 31, t + 37, 16, 500, c["text"])
+            b += icon(mark, px, t + 26, 18, c["accent"]) + T(label, px + 28, t + 40, 14.5, 500, c["text"])
         return b
 
     alt = "; ".join(f"{a}, {d}" for a, d in FACTS) + ". Works with " + ", ".join(l for _, l in TOOLS)
-    half = (W - 44) / 2
-    save("about", theme, svg(W, 310, alt, study(0, 0, half) + tools(half + 44, 0, half)))
-    save("about-small", theme, svg(S, 640, alt, study(0, 0, S) + tools(0, 334, S)))
+    half = (W - 64) / 2
+    save("about", theme, svg(W, 336, alt, study(0, 0, half) + tools(half + 64, 0, half)))
+    save("about-small", theme, svg(S, 716, alt, study(0, 0, S) + tools(0, 380, S)))
 
 
 def smooth(points):
@@ -365,11 +379,11 @@ def activity(theme, small=False):
     def xday(day):
         return left + 3.5 * vx + ((day - first).days + .5) / 7 * ux
 
-    b = T(f"The last {WEEKS} weeks", 0, 24, 24, 600, c["text"], track=-.6)
+    b = T(f"The last {WEEKS} weeks", 0, 24, 20, 600, c["text"], track=-.35)
     sub = "The line is my daily GitHub activity. Each active day gets a building in the city below."
-    rows = wrap(sub, 17, 400, w0)
+    rows = wrap(sub, 15.5, 400, w0)
     for i, row in enumerate(rows):
-        b += T(row, 0, 54 + i * 24, 17, 400, c["sub"])
+        b += T(row, 0, 52 + i * 23, 15.5, 400, c["sub"])
     pts = [(xday(d), base - tall * k / top) for d, _, k in days]
     line = smooth(pts)
     b += f'<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7C5CFF" stop-opacity=".45"/><stop offset="1" stop-color="#7C5CFF" stop-opacity="0"/></linearGradient>'
@@ -381,7 +395,7 @@ def activity(theme, small=False):
                 x = xday(d)
                 wk = (d - first).days / 7
                 b += f'<path stroke="{c["line"]}" stroke-width="1.5" stroke-dasharray="2 5" stroke-linecap="round" d="M{n(x)} {base + 28}V{n(city + wk * uy + 3.5 * vy - 4)}"/>'
-                b += T(d.strftime("%b"), x, base + 20, 15, 400, c["sub"], "middle")
+                b += T(d.strftime("%b"), x, base + 20, 13.5, 400, c["sub"], "middle")
     b += f'<path stroke="{c["line"]}" stroke-width="1.5" d="M{n(pts[0][0])} {base}H{n(xday(first + datetime.timedelta(days=WEEKS * 7 - 1)))}"/>'
     b += f'<path class="f" fill="url(#g)" d="{line}V{base}H{n(pts[0][0])}Z"/>'
     b += f'<path class="l" pathLength="1" fill="none" stroke="{c["accent"]}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" d="{line}"/>'
@@ -389,7 +403,7 @@ def activity(theme, small=False):
     note = f"{busy[2]} on {pretty(busy[0])}"
     side = "end" if px > w0 * .6 else "start"
     b += f'<g class="f"><circle cx="{n(px)}" cy="{n(py)}" r="5.5" fill="#7C5CFF" stroke="{c["text"]}" stroke-width="2"/>'
-    b += T(note, px + (14 if side == "start" else -14), py + 5, 16, 600, c["text"], side) + "</g>"
+    b += T(note, px + (14 if side == "start" else -14), py + 5, 14.5, 600, c["text"], side) + "</g>"
 
     if theme == "dark":
         ramp = [("#5B43B8", "#3A2A7A", "#2F2264"), ("#7C5CFF", "#5338BE", "#42309A"), ("#C8B8FF", "#7C5CFF", "#5B43D0"), ("#F2EEFF", "#A48EFF", "#7C5CFF")]
@@ -420,7 +434,7 @@ def activity(theme, small=False):
     facts = [(f"{total:,}", "contributions"), (f"{active}", "active days")]
     x, y = 0, 446 if small else 520
     for value, label in facts:
-        b += T(value, x, y, 32, 600, c["text"]) + T(label, x, y + 25, 16, 400, c["sub"])
+        b += T(value, x, y, 25, 600, c["text"]) + T(label, x, y + 23, 14, 400, c["sub"])
         x += 140
     css = (".l{stroke-dasharray:1;animation:l 1.9s cubic-bezier(.4,0,.3,1) both}@keyframes l{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}"
            ".f{animation:f .8s ease-out 1.3s both}@keyframes f{from{opacity:0}}"
@@ -434,6 +448,7 @@ def main():
         hero(theme)
         links(theme)
         projects(theme)
+        note(theme)
         badges(theme)
         about(theme)
         activity(theme)
