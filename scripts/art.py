@@ -10,6 +10,7 @@ LIVE = HERE.parent / "live"
 FONT = json.loads((HERE / "glyphs.json").read_text())
 ICONS = json.loads((HERE / "icons.json").read_text())
 FACE = json.loads((HERE / "portrait.json").read_text())
+WORD = json.loads((HERE / "word.json").read_text())
 STATS = json.loads((HERE / "stats.json").read_text())
 
 THEMES = {
@@ -286,32 +287,52 @@ def demos(theme):
 
 
 CONTACT = [
-    ("email", "Email me", "Email", "envelope-simple"),
-    ("linkedin", "Connect on LinkedIn", "LinkedIn", "linkedin-logo"),
-    ("place", PLACE, "Phagwara", "map-pin"),
+    ("email", "Email", "akshattmofficial@gmail.com", "envelope-simple"),
+    ("linkedin", "LinkedIn", "in/akshattm", "linkedin-logo"),
+    ("place", "Phagwara", "Punjab, India", "map-pin"),
 ]
+
+
+def dotted(theme, w):
+    ramp = (["#F2EEFF", "#C8B8FF", "#9A80FF", "#7C5CFF", "#6A4CE0"] if theme == "dark"
+            else ["#0F0B1E", "#2A1F4A", "#4A35A0", "#6A48F2", "#7C5CFF"])
+    s = w / WORD["w"]
+    groups = {}
+    for y, row in enumerate(WORD["t"]):
+        fall = y / (WORD["h"] - 1)
+        for x, v in enumerate(row):
+            if v < .3:
+                continue
+            size = round((.9 - .34 * fall) * min(1, .45 + .62 * v) * 10) / 10
+            groups.setdefault((y, size), []).append((x, y))
+    out = []
+    for (k, size), pts in sorted(groups.items()):
+        px, py = pts[0]
+        d = f"M{px} {py}h0"
+        for x, y in pts[1:]:
+            d += f"m{x - px} {y - py}h0".replace(" -", "-")
+            px, py = x, y
+        at = 4 * k / (WORD["h"] - 1)
+        low = min(3, int(at))
+        out.append(f'<path stroke="{mix(ramp[low], ramp[low + 1], at - low)}" stroke-width="{size}" d="{d}"/>')
+    return f'<g fill="none" stroke-linecap="round" transform="scale({s:.4f}) translate(.5 .5)">{"".join(out)}</g>', WORD["h"] * s
 
 
 def contact(theme):
     c = THEMES[theme]
-    head = "I’m looking for SDE roles"
-    text = "If you’re hiring interns, or want to talk about any of these projects, send me a message."
-    b = rule(0, .5, W, c) + T(head, 0, 82, 34, 600, c["text"], track=-1) + T(text, 0, 116, 15.5, 400, c["sub"])
-    save("contact", theme, svg(W, 142, f"{head}. {text}", b))
-    b = rule(0, .5, S, c) + T(head, 0, 72, 31, 600, c["text"], track=-.9) + rows(text, 0, 106, 16.5, 400, c["sub"], S, 25)
-    save("contact-small", theme, svg(S, 150, f"{head}. {text}", b))
-    for i, (key, label, short, mark) in enumerate(CONTACT):
-        main = key == "email"
-        ink = "#FFFFFF" if main else c["text"]
-        look = 'fill="#6A48F2"' if main else f'fill="none" stroke="{c["line"]}"'
-        for name, w, h, words, size, gap in ((f"reach-{key}", 282, 52, label, 15.5, 16), (f"reach-{key}-small", 140, 46, short, 15.5, 8)):
-            x0 = gap * i / 3
-            bw = w - gap * 2 / 3
-            span = 26 + width(words, size, 600)
-            x = x0 + (bw - span) / 2
-            b = f'<rect x="{n(x0 + .5)}" y=".5" width="{n(bw - 1)}" height="{h - 1}" rx="10" {look}/>'
-            b += icon(mark, x, h / 2 - 9, 18, ink if main else c["accent"]) + T(words, x + 26, h / 2 + 5.5, size, 600, ink, track=-.1)
-            save(name, theme, svg(w, h, label, b))
+    text = "I’m looking for SDE roles, starting with an internship."
+    alt = f"Hiring? {text}"
+    word, h = dotted(theme, W)
+    save("contact", theme, svg(W, h + 74, alt, word + T(text, 0, h + 46, 19, 500, c["text"], track=-.2)))
+    word, h = dotted(theme, S)
+    save("contact-small", theme, svg(S, h + 92, alt, word + rows(text, 0, h + 40, 19, 500, c["text"], S, 27)))
+    for key, label, note, mark in CONTACT:
+        b = rule(0, .5, 282, c) + icon(mark, 0, 24, 21, c["accent"])
+        b += T(label, 35, 35, 17, 600, c["text"], track=-.15) + T(note, 35, 58, 15, 400, c["sub"])
+        b += f'<path fill="none" stroke="{c["sub"]}" stroke-width="1.6" d="M251 35L260 26M253 26H260V33"/>'
+        save(f"reach-{key}", theme, svg(282, 78, label, b))
+        b = rule(0, .5, 134, c) + icon(mark, 0, 18, 17, c["accent"]) + T(label, 24, 32, 15.5, 600, c["text"], track=-.1)
+        save(f"reach-{key}-small", theme, svg(134, 50, label, b))
 
 
 NOTES = {
