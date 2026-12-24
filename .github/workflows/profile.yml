@@ -2,7 +2,7 @@ name: profile
 
 on:
   schedule:
-    - cron: "17 1 * * *"
+    - cron: "23 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -11,19 +11,31 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: profile
+  cancel-in-progress: true
+
 jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/live.py && python3 scripts/art.py
+      - run: |
+          git fetch --depth 1 origin live && git show FETCH_HEAD:stats.json > scripts/stats.json || true
+          python3 scripts/live.py
+          python3 scripts/art.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PROFILE_USER: ${{ github.repository_owner }}
       - run: |
+          cp scripts/stats.json live/
+          cd live
+          git init -q -b live
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets scripts/stats.json
-          git diff --cached --quiet || git commit -m "Refresh profile stats"
-          git push
+          git add -A
+          git commit -qm "Refresh profile images"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}" live
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}

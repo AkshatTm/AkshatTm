@@ -1,3 +1,4 @@
+import base64
 import datetime
 import json
 import math
@@ -5,22 +6,19 @@ import pathlib
 
 HERE = pathlib.Path(__file__).parent
 OUT = HERE.parent / "assets"
+LIVE = HERE.parent / "live"
 FONT = json.loads((HERE / "glyphs.json").read_text())
 ICONS = json.loads((HERE / "icons.json").read_text())
 FACE = json.loads((HERE / "portrait.json").read_text())
 STATS = json.loads((HERE / "stats.json").read_text())
 
 THEMES = {
-    "dark": {
-        "text": "#F2EEFF", "sub": "#B7ADD6", "accent": "#C8B8FF", "primary": "#7C5CFF",
-        "panel": "#1B1433", "tile": "#2A1F4A", "line": "#3A2C66", "deep": "#4A35A0", "on": "#0F0B1E",
-    },
-    "light": {
-        "text": "#0F0B1E", "sub": "#5A5176", "accent": "#5B3BE0", "primary": "#7C5CFF",
-        "panel": "#F2EEFF", "tile": "#E3DAFF", "line": "#D3C6FF", "deep": "#4A35A0", "on": "#F2EEFF",
-    },
+    "dark": {"text": "#F3F1F8", "sub": "#A09BAE", "accent": "#A692FF", "line": "#2F2C39", "tile": "#241F35"},
+    "light": {"text": "#0F0B1E", "sub": "#625D72", "accent": "#5B3BE0", "line": "#DEDAE8", "tile": "#EAE5F8"},
 }
 WEEKS = 16
+W = 846
+S = 420
 
 
 def n(v):
@@ -76,14 +74,21 @@ def svg(w, h, label, body, css=""):
             f'role="img" aria-label="{label}">{style}{body}</svg>')
 
 
-def save(name, theme, content):
-    (OUT / f"{name}-{theme}.svg").write_text(content)
+def save(name, theme, content, folder=OUT):
+    folder.mkdir(exist_ok=True)
+    (folder / f"{name}-{theme}.svg").write_text(content)
 
 
-def mix(a, b, t):
-    p = [int(a[i:i + 2], 16) for i in (1, 3, 5)]
-    q = [int(b[i:i + 2], 16) for i in (1, 3, 5)]
-    return "#" + "".join(f"{round(u + (v - u) * t):02x}" for u, v in zip(p, q))
+def rule(x, y, w, c):
+    return f'<path stroke="{c["line"]}" d="M{n(x)} {n(y)}H{n(x + w)}"/>'
+
+
+def rows(text, x, y, size, weight, fill, limit, lead):
+    return "".join(T(r, x, y + i * lead, size, weight, fill) for i, r in enumerate(wrap(text, size, weight, limit)))
+
+
+RISE = (".a{animation:a 1.1s cubic-bezier(.22,1,.36,1) both}.a2{animation-delay:.12s}.a3{animation-delay:.24s}"
+        "@keyframes a{from{opacity:0;transform:translateY(10px)}}")
 
 
 def face(theme):
@@ -111,21 +116,6 @@ def face(theme):
     return f'<g fill="none" stroke-linecap="round">{"".join(out)}</g>'
 
 
-def name3d(x, y, size, c, theme, depth):
-    d = outline("Akshat", x, y, size, 800, track=-size * .02)
-    w = width("Akshat", size, 800, -size * .02)
-    tm = outline("TM", x + w + size * .07, y - size * .435, size * .36, 800)
-    steps = 12
-    far, near = ("#2A1F4A", "#7C5CFF") if theme == "dark" else ("#C8B8FF", "#7C5CFF")
-    layers = []
-    for i in range(steps, 0, -1):
-        o = depth * i / steps
-        layers.append(f'<use href="#nm" class="x" fill="{mix(near, far, (i - 1) / (steps - 1))}" '
-                      f'style="transform:translate({n(o)}px,{n(o)}px)"/>')
-    return (f'<defs><path id="nm" d="{d}"/></defs>{"".join(layers)}<use href="#nm" fill="{c["text"]}"/>'
-            f'<path fill="{c["primary"]}" d="{tm}"/>')
-
-
 def figures():
     return [
         (f'{STATS["contributions"]:,}', "contributions in 12 months"),
@@ -135,197 +125,179 @@ def figures():
     ]
 
 
-HERO_CSS = (
-    ".x{animation:push .9s cubic-bezier(.16,1,.3,1) .25s both}@keyframes push{from{transform:translate(0,0)}}"
-    ".r{animation:scan 1.7s cubic-bezier(.33,1,.68,1) both}@keyframes scan{from{transform:translateY(-100%)}}"
-    ".r{transform-box:fill-box}"
-    ".b{animation:drop 1.7s cubic-bezier(.33,1,.68,1) both}@keyframes drop{from{transform:translateY(0);opacity:1}90%{opacity:1}to{opacity:0}}"
-    ".o{transform-box:fill-box;transform-origin:center;animation:turn 60s linear infinite}@keyframes turn{to{transform:rotate(360deg)}}"
-)
-HERO_ALT = ("Hi, I'm Akshat TM. I train models and build the apps around them. "
-            "Third-year CSE student at LPU, looking for an SDE internship.")
-LEAD = "I train models and build the apps around them."
-NOTE = "Third-year CSE student at LPU, looking for an SDE internship."
+LEAD = "I build the tools I wish I had"
+ROLE = "Software developer. Python, C++ and ML"
+STUDY = "B.Tech CSE ’28, LPU. Looking for an SDE internship"
+PLACE = "Phagwara, Punjab, India"
 
 
-def portrait(x, y, w, c, theme):
+def wordmark(x, y, size, c):
+    track = -size * .045
+    w = width("Akshat", size, 600, track)
+    return T("Akshat", x, y, size, 600, c["text"], track=track) + T("TM", x + w + size * .07, y - size * .46, size * .33, 600, c["accent"])
+
+
+def person(x, y, w, theme):
     s = w / FACE["w"]
-    h = FACE["h"] * s
-    cx, cy, r = x + w * .47, y + h * .45, w * .47
-    arcs = (f'<g class="o"><circle cx="{n(cx)}" cy="{n(cy)}" r="{n(r)}" fill="none" stroke="{c["line"]}" stroke-width="1.5"/>'
-            f'<circle cx="{n(cx)}" cy="{n(cy)}" r="{n(r)}" fill="none" stroke="{c["primary"]}" stroke-width="2.5" stroke-linecap="round" '
-            f'stroke-dasharray="{n(r * .7)} {n(r * 1.39)}"/></g>')
-    return (f'<clipPath id="flat"><rect x="{n(x - 40)}" y="{n(y - 40)}" width="{n(w + 80)}" height="{n(40 + h * .7)}"/></clipPath>'
-            f'<clipPath id="rv"><rect class="r" x="{n(x)}" y="{n(y)}" width="{n(w)}" height="{n(h + 2)}"/></clipPath>'
-            f'<g clip-path="url(#flat)">{arcs}</g>'
-            f'<g clip-path="url(#rv)"><g transform="translate({n(x)} {n(y + s / 2)}) scale({s:.4f})">{face(theme)}</g></g>'
-            f'<rect class="b" style="transform:translateY({n(h)}px)" opacity="0" x="{n(x)}" y="{n(y)}" width="{n(w)}" height="2" fill="{c["accent"]}"/>')
+    return f'<g transform="translate({n(x)} {n(y + s / 2)}) scale({s:.4f})">{face(theme)}</g>'
 
 
 def hero(theme):
     c = THEMES[theme]
-    b = portrait(456, 16, 352, c, theme)
-    b += T("Hi, I'm", 8, 104, 30, 500, c["accent"])
-    b += name3d(6, 208, 118, c, theme, 11)
-    for i, row in enumerate(wrap(LEAD, 24, 700, 400)):
-        b += T(row, 8, 270 + i * 31, 24, 700, c["text"])
-    for i, row in enumerate(wrap(NOTE, 17, 400, 350)):
-        b += T(row, 8, 336 + i * 25, 17, 400, c["sub"])
-    b += f'<path stroke="{c["line"]}" stroke-width="1.5" d="M8 378H816"/>'
-    x = 8
-    for value, label in figures():
-        b += T(value, x, 418, 28, 800, c["text"]) + T(label, x, 442, 15, 400, c["sub"])
-        x += 224 if label.startswith("contrib") else 202
-    save("hero", theme, svg(824, 472, HERO_ALT, b, HERO_CSS))
-
-    b = T("Hi, I'm", 8, 38, 24, 500, c["accent"])
-    b += name3d(6, 122, 104, c, theme, 9)
-    for i, row in enumerate(wrap(LEAD, 23, 700, 390)):
-        b += T(row, 8, 178 + i * 30, 23, 700, c["text"])
-    for i, row in enumerate(wrap(NOTE, 17, 400, 380)):
-        b += T(row, 8, 242 + i * 25, 17, 400, c["sub"])
-    b += portrait(44, 300, 330, c, theme)
-    base = 300 + 330 * FACE["h"] / FACE["w"]
-    b += f'<path stroke="{c["line"]}" stroke-width="1.5" d="M8 {n(base)}H412"/>'
+    alt = f"Akshat TM. {LEAD}. {ROLE}. {STUDY}. {PLACE}."
+    base = 386
+    pw = 366
+    b = f'<g class="a a2">{person(W - pw, base - pw * FACE["h"] / FACE["w"], pw, theme)}</g>'
+    b += f'<g class="a">{wordmark(-7, 156, 146, c)}{T(LEAD, 0, 222, 29, 600, c["text"], track=-.5)}</g><g class="a a3">'
+    b += T(ROLE, 0, 264, 18, 400, c["sub"]) + T(STUDY, 0, 292, 18, 400, c["sub"])
+    b += icon("map-pin", -2, 305, 19, c["accent"]) + T(PLACE, 23, 320, 18, 400, c["sub"]) + "</g>"
+    b += rule(0, base, W, c)
     for i, (value, label) in enumerate(figures()):
-        x, y = 8 + 214 * (i % 2), base + 42 + 66 * (i // 2)
-        b += T(value, x, y, 28, 800, c["text"]) + T(label, x, y + 23, 16, 400, c["sub"])
-    save("hero-small", theme, svg(420, base + 156, HERO_ALT, b, HERO_CSS))
+        x = [0, 270, 466, 662][i]
+        b += T(value, x, 430, 32, 600, c["text"], track=-.8) + T(label, x, 455, 16, 400, c["sub"])
+    save("hero", theme, svg(W, 478, alt, b, RISE), LIVE)
+
+    pw = 340
+    top = 262
+    base = top + pw * FACE["h"] / FACE["w"]
+    b = f'<g class="a">{wordmark(-5, 96, 116, c)}{T(LEAD, 0, 146, 26, 600, c["text"], track=-.4)}</g><g class="a a3">'
+    b += T(ROLE, 0, 182, 18, 400, c["sub"]) + T("B.Tech CSE ’28, LPU", 0, 209, 18, 400, c["sub"])
+    b += icon("map-pin", -2, 221, 19, c["accent"]) + T(PLACE, 23, 236, 18, 400, c["sub"]) + "</g>"
+    b += f'<g class="a a2">{person(S - pw, top, pw, theme)}</g>' + rule(0, base, S, c)
+    for i, (value, label) in enumerate(figures()):
+        x, y = 224 * (i % 2), base + 44 + 72 * (i // 2)
+        b += T(value, x, y, 32, 600, c["text"], track=-.8) + T(label, x, y + 25, 16, 400, c["sub"])
+    save("hero-small", theme, svg(S, base + 160, alt, b, RISE), LIVE)
 
 
 LINKS = [
-    ("portfolio", "Portfolio", "globe-hemisphere-east"),
-    ("resume", "Resume", "file-text"),
-    ("linkedin", "LinkedIn", "linkedin-logo"),
-    ("email", "Email", "envelope-simple"),
-    ("leetcode", "LeetCode", "leetcode"),
-    ("huggingface", "Hugging Face", "huggingface"),
+    ("portfolio", "Portfolio", "akshattm.com", "globe-hemisphere-east"),
+    ("linkedin", "LinkedIn", "in/akshattm", "linkedin-logo"),
+    ("leetcode", "LeetCode", "AkshatTm", "leetcode"),
+    ("huggingface", "Hugging Face", "AkshatTm", "huggingface"),
+    ("email", "Email", "akshattmofficial@gmail.com", "envelope-simple"),
+    ("resume", "Resume", "One page PDF", "file-text"),
 ]
 
 
 def links(theme):
     c = THEMES[theme]
-    for key, label, mark in LINKS:
-        main = key == "resume"
-        w = 14 + 20 + 8 + width(label, 16, 700) + 16
-        ink = "#FFFFFF" if main else c["text"]
-        fill = "#6A48F2" if main else c["panel"]
-        b = f'<rect y="4" width="{n(w)}" height="42" rx="10" fill="{fill}"/>'
-        b += icon(mark, 14, 15, 20, ink if main else c["accent"]) + T(label, 42, 30.5, 16, 700, ink)
-        save(f"link-{key}", theme, svg(w, 50, label, b))
+    for i, (key, label, note, mark) in enumerate(LINKS):
+        last = i > 2
+        b = rule(0, .5, 282, c) + icon(mark, 0, 20, 22, c["accent"])
+        b += T(label, 34, 31, 18, 600, c["text"], track=-.2) + T(note, 34, 53, 15.5, 400, c["sub"])
+        b += f'<path fill="none" stroke="{c["sub"]}" stroke-width="1.6" d="M251 31L260 22M253 22H260V29"/>' + (rule(0, 74.5, 282, c) if last else "")
+        save(f"link-{key}", theme, svg(282, 75, label, b))
+        b = rule(0, .5, 134, c) + icon(mark, 0, 15, 17, c["accent"]) + T(label, 24, 29, 15.5, 600, c["text"], track=-.2)
+        save(f"link-{key}-small", theme, svg(134, 47, label, b + (rule(0, 46.5, 134, c) if last else "")))
 
 
-def scene_vidura(c, theme):
-    page = "#F2EEFF" if theme == "dark" else "#FFFFFF"
-    ink = "#B9A9F2"
-    b = ""
-    for dx, r, o in ((-34, -9, .35), (32, 8, .35)):
-        b += f'<rect x="{146 + dx}" y="24" width="96" height="130" rx="6" fill="{c["primary"]}" opacity="{o}" transform="rotate({r} {194 + dx} 90)"/>'
-    b += f'<rect x="140" y="14" width="108" height="146" rx="7" fill="{page}"/>'
-    rows = [62, 84, 76, 84, 50, 84, 70, 84, 40]
-    for i, w in enumerate(rows):
-        hit = i == 4
-        b += f'<rect x="152" y="{28 + i * 13}" width="{w}" height="5" rx="2.5" fill="{"#7C5CFF" if hit else ink}"/>'
-    b += f'<circle cx="222" cy="82.5" r="13" fill="#7C5CFF"/>' + icon("flag", 214.5, 75, 15, "#FFFFFF")
-    b += (f'<g class="v"><rect x="112" y="18" width="164" height="30" rx="4" fill="#7C5CFF" opacity=".16"/>'
-          f'<path stroke="#7C5CFF" stroke-width="2.5" stroke-linecap="round" d="M108 48H280"/></g>')
-    return b, ".v{animation:v 5s ease-in-out infinite alternate}@keyframes v{to{transform:translateY(98px)}}"
+def photo(name):
+    data = base64.b64encode((HERE / "shots" / f"{name}.jpg").read_bytes()).decode()
+    return f'<image width="420" height="260" preserveAspectRatio="xMidYMid slice" href="data:image/jpeg;base64,{data}"/>'
 
 
-def scene_chess(c, theme):
-    b = ""
-    q = 48.5
+def board(_):
+    q = 65
+    b = '<rect width="420" height="260" fill="#2B1F5C"/>'
     for r in range(4):
-        for k in range(8):
-            if (r + k) % 2:
-                b += f'<rect x="{n(k * q)}" y="{n(r * q - 12)}" width="{q}" height="{q}" fill="{c["tile"]}"/>'
-    def mid(k, r):
-        return k * q + q / 2, r * q - 12 + q / 2
-    start = (3, 2)
-    for k, r in ((1, 1), (1, 3), (2, 0), (4, 0), (5, 1), (5, 3)):
-        x, y = mid(k, r)
-        b += f'<circle cx="{n(x)}" cy="{n(y)}" r="6" fill="{c["primary"]}"/>'
-    x, y = mid(*start)
-    hop = f"{n(2 * q)}px,{n(-q)}px"
-    b += f'<g class="k">{icon("knight", x - 22, y - 22, 44, c["text"])}</g>'
-    css = (".k{animation:k 6s cubic-bezier(.65,0,.35,1) infinite}@keyframes k{0%,35%{transform:translate(0,0)}"
-           f"45%,85%{{transform:translate({hop})}}95%,100%{{transform:translate(0,0)}}}}")
-    return b, css
+        for k in range(7):
+            if (r + k) % 2 == 0:
+                b += f'<rect x="{k * q - 18}" y="{r * q}" width="{q}" height="{q}" fill="#7C5CFF"/>'
+    ink, snow = "#0F0B1E", "#F2EEFF"
+    men = [("chess-rook", 0, 0, ink), ("chess-king", 5, 0, ink), ("chess", 1, 1, ink), ("chess", 4, 1, ink),
+           ("knight", 3, 2, snow), ("chess", 0, 3, snow), ("chess-bishop", 2, 3, snow), ("chess-king", 5, 3, snow)]
+    for mark, k, r, col in men:
+        b += icon(mark, k * q - 18 + 9, r * q + 9, 47, col)
+    return b
 
 
-def scene_udgam(c, theme):
-    b = ""
-    for i in range(6):
-        y = 22 + i * 27
-        d = f"M-20 {y}" + "".join(f"q12 {-5 if (j + i) % 2 else 5} 24 0" for j in range(19))
-        b += f'<path fill="none" stroke="{c["tile"]}" stroke-width="2" d="{d}"/>'
-    slick = "#0A0716" if theme == "dark" else "#2A1F4A"
-    b += (f'<path fill="{slick}" stroke="{c["primary"]}" stroke-width="1.5" d="M262 58c14-18 44-20 60-8 14 10 36 6 40 24 4 20-20 24-28 38-10 16-38 18-52 6'
-          'C268 106 246 104 244 88c-1-14 10-18 18-30Z"/>')
-    pts = []
-    for i in range(11):
-        t = i / 10
-        pts.append((248 - 142 * t, 92 + 22 * math.sin(t * 3.6) + 14 * t))
-    css = ""
-    for i, (x, y) in enumerate(pts):
-        r = 4.6 - i * .22
-        b += f'<circle class="d" style="animation-delay:{i * .16:.2f}s" cx="{n(x)}" cy="{n(y)}" r="{n(r)}" fill="{c["primary"]}"/>'
-    x, y = pts[-1]
-    b += f'<circle cx="72" cy="{n(y - 10)}" r="31" fill="none" stroke="{c["accent"]}" stroke-width="2" stroke-dasharray="6 7"/>'
-    b += icon("boat", 51, y - 32, 42, c["text"])
-    css = ".d{animation:d 2.6s ease-in-out infinite both}@keyframes d{0%,70%,100%{opacity:.4}25%{opacity:1}}"
-    return b, css
-
-
-def scene_kabtak(c, theme):
-    b = T("You said 40 min", 28, 46, 15, 500, c["sub"])
-    b += f'<rect x="28" y="56" width="142" height="18" rx="5" fill="{c["accent"]}"/>'
-    b += T("It took 1 h 32", 28, 111, 15, 700, c["text"])
-    b += f'<rect x="28" y="121" width="332" height="18" rx="5" fill="{c["tile"]}"/>'
-    b += f'<rect class="t" x="28" y="121" width="326" height="18" rx="5" fill="{c["primary"]}"/>'
-    b += f'<path stroke="{c["accent"]}" stroke-width="1.5" stroke-dasharray="3 4" d="M170 78V146"/>'
-    b += icon("clock", 322, 28, 38, c["primary"])
-    css = ".t{transform-box:fill-box;transform-origin:left;animation:t 7s cubic-bezier(.3,.1,.3,1) infinite}@keyframes t{0%{transform:scaleX(0)}60%,96%{transform:scaleX(1)}100%{transform:scaleX(0)}}"
-    return b, css
-
-
-CARDS = [
-    ("vidura", "Vidura", "Live demo", scene_vidura,
-     "Reads an IPO filing on your laptop and points out the red flags, with the page number for each.",
-     [("pytorch", "PyTorch"), ("huggingface", "Hugging Face"), ("fastapi", "FastAPI")]),
-    ("chess", "Chess engine", "Just started", scene_chess,
-     "A chess engine that will play on Lichess as a bot. The first target is a rating above 1500.",
-     [("cplusplus", "C++")]),
-    ("udgam", "Udgam", "SIH 2026", scene_udgam,
-     "Starts from an oil spill in a satellite image and works backwards to the ships that could have caused it.",
-     [("python", "Python"), ("pytorch", "PyTorch"), ("nextdotjs", "Next.js")]),
-    ("kabtak", "Kab Tak?", "Windows app", scene_kabtak,
-     "Hindi for “how long?”. It times your work, learns how far off your guesses are, and corrects them.",
-     [("rust", "Rust"), ("tauri", "Tauri"), ("react", "React")]),
+PROJECTS = [
+    ("vidura", "Vidura", "Live demo", photo,
+     "Reads an IPO filing on your laptop and points out the red flags, with the page number for each. A 591-page filing took 264 seconds.",
+     [("", "LoRA fine-tuning"), ("", "RAG"), ("huggingface", "DeBERTa-v3"), ("pytorch", "PyTorch"), ("fastapi", "FastAPI")]),
+    ("chess", "Chess engine", "Just started", board,
+     "I’ve only just started this one. It will play on Lichess as a bot and aim for 1500 first. Planned so far:",
+     [("cplusplus", "C++"), ("", "Bitboards"), ("", "Alpha-beta search"), ("", "UCI protocol")]),
+    ("udgam", "Udgam", "SIH 2026", photo,
+     "Works backwards from an oil spill in a radar image to the ships that could have caused it. The detector got 0.942 accuracy on 450 unseen scenes.",
+     [("pytorch", "PyTorch"), ("", "U-Net segmentation"), ("", "Sentinel-1 SAR"), ("", "Drift simulation"), ("nextdotjs", "Next.js")]),
+    ("kabtak", "Kab Tak?", "Windows app", photo,
+     "Hindi for “how long?”. You guess how long a task will take, it times you, and it learns how far off you usually are.",
+     [("rust", "Rust"), ("tauri", "Tauri"), ("react", "React"), ("sqlite", "SQLite"), ("", "Empirical Bayes")]),
 ]
 
 
-def cards(theme):
+def tags(items, x, y, limit, c):
+    b, left = "", x
+    for mark, label in items:
+        w = 11 + (22 if mark else 0) + width(label, 15, 500) + 11
+        if x + w > left + limit:
+            x, y = left, y + 40
+        b += f'<rect x="{n(x + .5)}" y="{n(y + .5)}" width="{n(w - 1)}" height="31" rx="7" fill="none" stroke="{c["line"]}"/>'
+        if mark:
+            b += icon(mark, x + 11, y + 8, 16, c["accent"])
+        b += T(label, x + 11 + (22 if mark else 0), y + 21, 15, 500, c["text"])
+        x += w + 8
+    return b, y + 32
+
+
+def projects(theme):
     c = THEMES[theme]
-    for key, title, tag, scene, text, tools in CARDS:
-        art, css = scene(c, theme)
-        b = (f'<clipPath id="p"><rect width="388" height="170" rx="14"/></clipPath><g transform="translate(8 8)">'
-             f'<g clip-path="url(#p)"><rect width="388" height="170" fill="{c["panel"]}"/>{art}</g>')
-        b += T(title, 2, 206, 25, 800, c["text"]) + T(tag, 386, 205, 15, 500, c["accent"], "end")
-        for i, row in enumerate(wrap(text, 16.5, 400, 384)):
-            b += T(row, 2, 234 + i * 23, 16.5, 400, c["sub"])
-        x = 2
-        for mark, label in tools:
-            b += icon(mark, x, 278, 17, c["accent"]) + T(label, x + 24, 292, 15, 500, c["text"])
-            x += 24 + width(label, 15, 500) + 20
-        save(f"card-{key}", theme, svg(404, 322, f"{title}. {text}", b + "</g>", css))
+    for key, title, status, art, text, stack in PROJECTS:
+        alt = f"{title}. {text} {', '.join(l for _, l in stack)}."
+        ih = 200
+        iw = ih * 420 / 260
+        frame = (f'<clipPath id="p"><rect width="420" height="260" rx="{{r}}"/></clipPath>'
+                 f'<g transform="scale({{s:.4f}})"><g clip-path="url(#p)">{art(key)}</g></g>')
+        x = iw + 32
+        b = frame.format(r=17, s=ih / 260)
+        b += T(title, x, 26, 30, 600, c["text"], track=-.9) + T(status, W, 24, 16, 500, c["accent"], "end")
+        lines = wrap(text, 17.5, 400, W - x)
+        b += rows(text, x, 60, 17.5, 400, c["sub"], W - x, 26)
+        t, _ = tags(stack, x, 60 + len(lines) * 26 - 7, W - x, c)
+        save(f"project-{key}", theme, svg(W, ih + 24, alt, b + t))
+        b = frame.format(r=14, s=S / 420)
+        b += T(title, 0, 300, 28, 600, c["text"], track=-.8) + T(status, S, 298, 17, 500, c["accent"], "end")
+        lines = wrap(text, 18, 400, S)
+        b += rows(text, 0, 332, 18, 400, c["sub"], S, 26)
+        t, end = tags(stack, 0, 332 + len(lines) * 26 - 6, S, c)
+        save(f"project-{key}-small", theme, svg(S, end + 28, alt, b + t))
+
+
+NOTES = {
+    "Pair Extraordinaire": "co-authored merged pull requests",
+    "Pull Shark": "merged pull requests",
+    "Quickdraw": "closed one within five minutes",
+    "YOLO": "merged without a review",
+}
+
+
+def badges(theme):
+    c = THEMES[theme]
+    earned = STATS.get("badges", [])
+    if not earned:
+        return
+    alt = "GitHub achievements: " + ", ".join(f'{a["name"]} {a["tier"]}'.strip() for a in earned)
+    for name, w, across, size in (("badges", W, 4, 104), ("badges-small", S, 2, 96)):
+        step = w / across
+        cell = size + 84
+        b = T("Badges I’ve picked up on GitHub", 0, 24, 24, 600, c["text"], track=-.6)
+        for i, a in enumerate(earned):
+            x, y = step * (i % across), 48 + cell * (i // across)
+            b += f'<image x="{n(x - 3)}" y="{n(y)}" width="{size}" height="{size}" href="{a["image"]}"/>'
+            b += T(a["name"], x, y + size + 28, 17, 600, c["text"], track=-.2)
+            if a["tier"]:
+                b += T(a["tier"], x + width(a["name"], 17, 600, -.2) + 7, y + size + 28, 16, 500, c["accent"])
+            b += rows(NOTES.get(a["name"], ""), x, y + size + 51, 15, 400, c["sub"], step - 24, 20)
+        save(name, theme, svg(w, 48 + cell * math.ceil(len(earned) / across), alt, b), LIVE)
 
 
 FACTS = [
-    ("graduation-cap", "B.Tech CSE, Lovely Professional University", "2024 to 2028"),
-    ("trophy", "Integration lead, Smart India Hackathon", "Team of six, 2026"),
-    ("users-three", "President, EY Transforming club at LPU", "Team of 11, since January 2026"),
-    ("chats-circle", "Coordinator, Student Academic Advisory", "School of CSE, since February 2026"),
+    ("B.Tech CSE, Lovely Professional University", "Class of 2028"),
+    ("Integration lead, Smart India Hackathon", "Team of six, 2026"),
+    ("President, EY Transforming club at LPU", "Team of 11, since January 2026"),
+    ("Coordinator, Student Academic Advisory", "School of CSE, since February 2026"),
 ]
 TOOLS = [
     ("cplusplus", "C++"), ("python", "Python"), ("javascript", "JavaScript"),
@@ -337,17 +309,29 @@ TOOLS = [
 
 def about(theme):
     c = THEMES[theme]
-    b = T("Study and teams", 10, 34, 22, 800, c["text"])
-    for i, (mark, a, d) in enumerate(FACTS):
-        y = 58 + i * 53
-        b += icon(mark, 10, y + 2, 26, c["primary"])
-        b += T(a, 48, y + 13, 16.5, 700, c["text"]) + T(d, 48, y + 34, 15, 400, c["sub"])
-    save("about", theme, svg(404, 276, "; ".join(f"{a}, {d}" for _, a, d in FACTS), b))
-    b = T("What I work with", 10, 34, 22, 800, c["text"])
-    for i, (mark, label) in enumerate(TOOLS):
-        x, y = 10 + [0, 130, 270][i % 3], 58 + (i // 3) * 53
-        b += icon(mark, x, y + 5, 22, c["primary"]) + T(label, x + 31, y + 22, 16, 500, c["text"])
-    save("tools", theme, svg(404, 276, ", ".join(l for _, l in TOOLS), b))
+
+    def study(x, y, w):
+        b = T("Study and teams", x, y + 24, 24, 600, c["text"], track=-.6)
+        for i, (a, d) in enumerate(FACTS):
+            t = y + 46 + i * 62
+            b += rule(x, t + .5, w, c) + T(a, x, t + 27, 17, 600, c["text"], track=-.2) + T(d, x, t + 49, 15.5, 400, c["sub"])
+        return b
+
+    def tools(x, y, w):
+        b = T("What I work with", x, y + 24, 24, 600, c["text"], track=-.6)
+        for i, (mark, label) in enumerate(TOOLS):
+            col, r = i % 3, i // 3
+            t = y + 46 + r * 62
+            if not col:
+                b += rule(x, t + .5, w, c)
+            px = x + [0, w * .34, w * .715][col]
+            b += icon(mark, px, t + 20, 22, c["accent"]) + T(label, px + 31, t + 37, 16, 500, c["text"])
+        return b
+
+    alt = "; ".join(f"{a}, {d}" for a, d in FACTS) + ". Works with " + ", ".join(l for _, l in TOOLS)
+    half = (W - 44) / 2
+    save("about", theme, svg(W, 310, alt, study(0, 0, half) + tools(half + 44, 0, half)))
+    save("about-small", theme, svg(S, 640, alt, study(0, 0, S) + tools(0, 334, S)))
 
 
 def smooth(points):
@@ -371,9 +355,9 @@ def activity(theme, small=False):
     busy = max(days, key=lambda d: d[2])
     total, active = sum(k for _, _, k in days), sum(1 for d in days if d[2])
     if small:
-        W, H, ux, uy, vx, vy, left, base, tall, city, rise = 420, 484, 20.2, 6.2, -12.6, 6.6, 92, 196, 84, 262, 74
+        w0, H, ux, uy, vx, vy, left, base, tall, city, rise = S, 484, 20.4, 6.2, -13.2, 6.6, 92.4, 196, 84, 262, 74
     else:
-        W, H, ux, uy, vx, vy, left, base, tall, city, rise = 824, 566, 39, 11.6, -25, 12.6, 185, 204, 112, 286, 108
+        w0, H, ux, uy, vx, vy, left, base, tall, city, rise = W, 566, 41.2, 11.6, -26.6, 12.6, 186.2, 204, 112, 286, 112
 
     def at(w, d):
         return left + w * ux + d * vx, city + w * uy + d * vy
@@ -381,11 +365,11 @@ def activity(theme, small=False):
     def xday(day):
         return left + 3.5 * vx + ((day - first).days + .5) / 7 * ux
 
-    b = T(f"The last {WEEKS} weeks", 8, 32, 26, 800, c["text"])
+    b = T(f"The last {WEEKS} weeks", 0, 24, 24, 600, c["text"], track=-.6)
     sub = "The line is my daily GitHub activity. Each active day gets a building in the city below."
-    rows = wrap(sub, 17, 400, W - 20)
+    rows = wrap(sub, 17, 400, w0)
     for i, row in enumerate(rows):
-        b += T(row, 8, 60 + i * 24, 17, 400, c["sub"])
+        b += T(row, 0, 54 + i * 24, 17, 400, c["sub"])
     pts = [(xday(d), base - tall * k / top) for d, _, k in days]
     line = smooth(pts)
     b += f'<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7C5CFF" stop-opacity=".45"/><stop offset="1" stop-color="#7C5CFF" stop-opacity="0"/></linearGradient>'
@@ -397,15 +381,15 @@ def activity(theme, small=False):
                 x = xday(d)
                 wk = (d - first).days / 7
                 b += f'<path stroke="{c["line"]}" stroke-width="1.5" stroke-dasharray="2 5" stroke-linecap="round" d="M{n(x)} {base + 28}V{n(city + wk * uy + 3.5 * vy - 4)}"/>'
-                b += T(d.strftime("%b"), x, base + 20, 14, 500, c["sub"], "middle")
+                b += T(d.strftime("%b"), x, base + 20, 15, 400, c["sub"], "middle")
     b += f'<path stroke="{c["line"]}" stroke-width="1.5" d="M{n(pts[0][0])} {base}H{n(xday(first + datetime.timedelta(days=WEEKS * 7 - 1)))}"/>'
     b += f'<path class="f" fill="url(#g)" d="{line}V{base}H{n(pts[0][0])}Z"/>'
     b += f'<path class="l" pathLength="1" fill="none" stroke="{c["accent"]}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" d="{line}"/>'
     px, py = xday(busy[0]), base - tall
     note = f"{busy[2]} on {pretty(busy[0])}"
-    side = "end" if px > W * .6 else "start"
-    b += f'<g class="f"><circle cx="{n(px)}" cy="{n(py)}" r="5.5" fill="{c["primary"]}" stroke="{c["text"]}" stroke-width="2"/>'
-    b += T(note, px + (14 if side == "start" else -14), py + 5, 16, 700, c["text"], side) + "</g>"
+    side = "end" if px > w0 * .6 else "start"
+    b += f'<g class="f"><circle cx="{n(px)}" cy="{n(py)}" r="5.5" fill="#7C5CFF" stroke="{c["text"]}" stroke-width="2"/>'
+    b += T(note, px + (14 if side == "start" else -14), py + 5, 16, 600, c["text"], side) + "</g>"
 
     if theme == "dark":
         ramp = [("#5B43B8", "#3A2A7A", "#2F2264"), ("#7C5CFF", "#5338BE", "#42309A"), ("#C8B8FF", "#7C5CFF", "#5B43D0"), ("#F2EEFF", "#A48EFF", "#7C5CFF")]
@@ -434,23 +418,23 @@ def activity(theme, small=False):
                        + quad((l, f, up(f), up(l)), lf) + quad((f, r, up(r), up(f)), rt) + quad((up(a), up(r), up(f), up(l)), t) + "</g>")
     b += flat + blocks
     facts = [(f"{total:,}", "contributions"), (f"{active}", "active days")]
-    x, y = 8, 446 if small else 520
+    x, y = 0, 446 if small else 520
     for value, label in facts:
-        b += T(value, x, y, 28, 800, c["text"]) + T(label, x, y + 23, 15, 400, c["sub"])
-        x += 130
+        b += T(value, x, y, 32, 600, c["text"]) + T(label, x, y + 25, 16, 400, c["sub"])
+        x += 140
     css = (".l{stroke-dasharray:1;animation:l 1.9s cubic-bezier(.4,0,.3,1) both}@keyframes l{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}"
            ".f{animation:f .8s ease-out 1.3s both}@keyframes f{from{opacity:0}}"
            ".h{transform-box:fill-box;transform-origin:bottom;animation:h .8s cubic-bezier(.16,1,.3,1) both}@keyframes h{from{transform:scaleY(0)}}")
     alt = f"{total} contributions on {active} days in the last {WEEKS} weeks. Busiest day: {note}."
-    save("activity-small" if small else "activity", theme, svg(W, H, alt, b, css))
+    save("activity-small" if small else "activity", theme, svg(w0, H, alt, b, css), LIVE)
 
 
 def main():
-    OUT.mkdir(exist_ok=True)
     for theme in THEMES:
         hero(theme)
         links(theme)
-        cards(theme)
+        projects(theme)
+        badges(theme)
         about(theme)
         activity(theme)
         activity(theme, True)
