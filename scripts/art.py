@@ -180,13 +180,17 @@ LINKS = [
 ]
 
 
+def arrow(x, c):
+    return f'<path fill="none" stroke="{c["sub"]}" stroke-width="1.6" transform="translate({n(x)} 0)" d="M0 34L8 26M1.5 26H8V32.5"/>'
+
+
 def links(theme):
     c = THEMES[theme]
     for i, (key, label, note, mark) in enumerate(LINKS):
         last = i > 2
         b = rule(0, .5, 282, c) + icon(mark, 0, 23, 23, c["accent"])
         b += T(label, 37, 35, 18, 600, c["text"], track=-.15) + T(note, 37, 58, 15, 400, c["sub"])
-        b += f'<path fill="none" stroke="{c["sub"]}" stroke-width="1.6" d="M251 35L260 26M253 26H260V33"/>' + (rule(0, 85.5, 282, c) if last else "")
+        b += arrow(37 + width(label, 18, 600, -.15) + 8, c) + (rule(0, 85.5, 282, c) if last else "")
         save(f"link-{key}", theme, svg(282, 86, label, b))
         b = rule(0, .5, 134, c) + icon(mark, 0, 17.5, 17.5, c["accent"]) + T(label, 22.5, 32, 16, 600, c["text"], track=-.1)
         save(f"link-{key}-small", theme, svg(134, 52, label, b + (rule(0, 51.5, 134, c) if last else "")))
@@ -298,7 +302,7 @@ def contact(theme):
     for key, label, note, mark in CONTACT:
         b = rule(0, .5, 282, c) + icon(mark, 0, 23, 23, c["accent"])
         b += T(label, 37, 35, 18, 600, c["text"], track=-.15) + T(note, 37, 58, 15, 400, c["sub"])
-        b += f'<path fill="none" stroke="{c["sub"]}" stroke-width="1.6" d="M251 35L260 26M253 26H260V33"/>'
+        b += arrow(37 + width(label, 18, 600, -.15) + 8, c)
         save(f"reach-{key}", theme, svg(282, 78, label, b))
         b = rule(0, .5, 134, c) + icon(mark, 0, 17.5, 17.5, c["accent"]) + T(label, 22.5, 32, 16, 600, c["text"], track=-.1)
         save(f"reach-{key}-small", theme, svg(134, 50, label, b))
